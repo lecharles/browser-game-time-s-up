@@ -115,6 +115,14 @@ const playerNameInputs = document.querySelectorAll('.player-name');
 const startGameBtn = document.getElementById('start-game-btn');
 const setupError = document.getElementById('setup-error');
 
+// Resume banner elements (localStorage session persistence)
+const resumeBanner = document.getElementById('resume-banner');
+const resumeBtn = document.getElementById('resume-btn');
+const discardBtn = document.getElementById('discard-btn');
+
+// Key used to persist the in-progress game on this device
+const SAVE_KEY = 'timesUpSave';
+
 // Verify elements were found
 console.log('Setup screen elements cached:', {
     setupScreen,
@@ -210,6 +218,108 @@ console.log('Instructions elements cached:', { toggleInstructionsBtn, instructio
 
 /*-------------------------------- Functions --------------------------------*/
 /*
+PERSISTENCE FUNCTIONS
+Autosave the in-progress game to localStorage so a refresh or crash
+on the shared device does not lose the game. No backend needed.
+*/
+
+function saveState() {
+    // Only persist in-progress game states
+    if (currentScreen !== SCREENS.WORD_ENTRY &&
+        currentScreen !== SCREENS.GAMEPLAY &&
+        currentScreen !== SCREENS.ROUND_RESULTS) {
+        return;
+    }
+
+    try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+            currentScreen: currentScreen,
+            teams: teams,
+            allWords: allWords,
+            availableWords: availableWords,
+            currentRound: currentRound,
+            currentTeamIndex: currentTeamIndex,
+            currentPlayerIndex: currentPlayerIndex,
+            turnsCompletedInRound: turnsCompletedInRound,
+            totalTurnsInRound: totalTurnsInRound,
+            currentWordEntryPlayerIndex: currentWordEntryPlayerIndex,
+            allPlayersList: allPlayersList,
+            isMuted: isMuted
+        }));
+        console.log('Game state saved');
+    } catch (err) {
+        console.log('Could not save game state:', err);
+    }
+}
+
+function clearSave() {
+    try {
+        localStorage.removeItem(SAVE_KEY);
+        console.log('Saved game cleared');
+    } catch (err) {
+        console.log('Could not clear save:', err);
+    }
+}
+
+function hasSavedGame() {
+    try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+
+        const saved = JSON.parse(raw);
+        // Sanity check shape before offering to resume
+        return !!(saved &&
+            Array.isArray(saved.teams) && saved.teams.length === 2 &&
+            Array.isArray(saved.allWords) && saved.allWords.length > 0 &&
+            Array.isArray(saved.allPlayersList));
+    } catch (err) {
+        return false;
+    }
+}
+
+function showResumeBanner() {
+    resumeBanner.classList.remove('hidden');
+}
+
+function hideResumeBanner() {
+    resumeBanner.classList.add('hidden');
+}
+
+function resumeGame() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+
+        teams = saved.teams;
+        allWords = saved.allWords;
+        availableWords = saved.availableWords || [...allWords];
+        currentRound = saved.currentRound;
+        currentTeamIndex = saved.currentTeamIndex || 0;
+        currentPlayerIndex = saved.currentPlayerIndex || 0;
+        turnsCompletedInRound = saved.turnsCompletedInRound || 0;
+        totalTurnsInRound = saved.totalTurnsInRound || (teams[0].players.length + teams[1].players.length);
+        currentWordEntryPlayerIndex = saved.currentWordEntryPlayerIndex || 0;
+        allPlayersList = saved.allPlayersList;
+        isMuted = !!saved.isMuted;
+        muteBtn.textContent = isMuted ? '🔇' : '🔊';
+
+        // Timer never resumes mid-turn; the turn restarts from its Start Turn card
+        stopTimer();
+        timeRemaining = TIMER_DURATION;
+
+        currentScreen = saved.currentScreen;
+        hideResumeBanner();
+        render();
+
+        console.log('Game resumed. Screen:', currentScreen, 'Round:', currentRound);
+    } catch (err) {
+        console.log('Could not resume game:', err);
+        clearSave();
+        hideResumeBanner();
+        init();
+    }
+}
+
+/*
 INIT FUNCTION
 Initialize the game when page loads or when "Play Again" is clicked
 Resets all state variables to starting values
@@ -297,6 +407,9 @@ function render() {
         finalResultsScreen.classList.remove('hidden');
         renderFinalResults();
     }
+
+    // Autosave whenever we land on an in-progress screen
+    saveState();
 }
 
 /*
@@ -326,6 +439,9 @@ function renderWordEntry() {
     // Update progress indicator
     const totalPlayers = allPlayersList.length;
     wordEntryProgress.textContent = `Player ${currentWordEntryPlayerIndex + 1} of ${totalPlayers}`;
+
+    // Persist word-entry progress (also called directly, outside render())
+    saveState();
 
     console.log('Word entry rendered for:', playerName, 'from', teamName);
 }
@@ -530,6 +646,10 @@ function renderGameplay() {
     wordDisplayContainer.classList.add('hidden');
     timesUpMessage.classList.add('hidden');
 
+    // Persist the new turn pointer (renderGameplay is also called directly,
+    // outside render(), right after the turn advances)
+    saveState();
+
     console.log('Gameplay rendered. Current player:', currentPlayer);
 }
 
@@ -544,10 +664,16 @@ Enables action buttons
 function startTurn() {
     console.log('Starting turn for:', teams[currentTeamIndex].players[currentPlayerIndex]);
 
+    // Guard: only start turns from the gameplay screen
+    if (currentScreen !== SCREENS.GAMEPLAY) {
+        console.log('Ignoring start turn outside gameplay');
+        return;
+    }
+
     // Check if there are words available
     if (availableWords.length === 0) {
         console.log('No words left! Ending round...');
-        // NOTE: We'll add endRound function later
+        endRound();
         return;
     }
 
@@ -691,6 +817,9 @@ function endTurn() {
     // Hide word display, show time's up message
     wordDisplayContainer.classList.add('hidden');
     timesUpMessage.classList.remove('hidden');
+
+    // Persist the "between turns" state
+    saveState();
 
     console.log('Turn ended. Waiting for next turn button click.');
 }
@@ -901,6 +1030,9 @@ function handleGotIt() {
     availableWords.splice(currentWordIndex, 1);
     console.log('Word removed. Words remaining:', availableWords.length);
 
+    // Persist score + pool change immediately
+    saveState();
+
     // Check if any words left
     if (availableWords.length === 0) {
         console.log('No more words! Ending turn...');
@@ -983,9 +1115,11 @@ function handleNextTurn() {
     turnsCompletedInRound++;
     console.log('Turns completed:', turnsCompletedInRound, 'of', totalTurnsInRound);
 
-    // Check if round is complete (all players have gone once)
-    if (turnsCompletedInRound >= totalTurnsInRound) {
-        console.log('Round complete! All players have gone.');
+    // Check if round is complete: all players have gone, OR the shared
+    // word pool has run dry (words are only removed on "Got It", so a
+    // round can exhaust before every player has taken a turn).
+    if (turnsCompletedInRound >= totalTurnsInRound || availableWords.length === 0) {
+        console.log('Round complete!');
         endRound();
         return;
     }
@@ -1029,6 +1163,9 @@ function endRound() {
 
     } else {
         console.log('All rounds complete! Showing final results.');
+
+        // Game over — drop the autosave
+        clearSave();
 
         // All rounds done - show final results
         currentScreen = SCREENS.FINAL_RESULTS;
@@ -1187,6 +1324,12 @@ function handleSetupSubmit() {
 // Call init when page loads
 init();
 
+// Offer to resume an autosaved game (e.g. after accidental refresh)
+if (hasSavedGame()) {
+    showResumeBanner();
+    console.log('Saved game found. Resume banner shown.');
+}
+
 /*----------------------------- Event Listeners -----------------------------*/
 /*
 SETUP SCREEN EVENT LISTENERS
@@ -1225,6 +1368,15 @@ nextRoundBtn.addEventListener('click', handleNextRound);
 
 // Play Again button - resets game to setup screen
 playAgainBtn.addEventListener('click', init);
+
+// Resume button - restore autosaved in-progress game
+resumeBtn.addEventListener('click', resumeGame);
+
+// Discard button - clear autosave and start fresh
+discardBtn.addEventListener('click', () => {
+    clearSave();
+    hideResumeBanner();
+});
 
 // Mute button - toggles sound on/off
 muteBtn.addEventListener('click', handleMuteToggle);

@@ -211,7 +211,7 @@ Potential features for future versions:
 - [ ] Pause/resume functionality
 - [ ] More than 2 teams
 - [ ] Word categories (Movies, Sports, etc.)
-- [ ] Save game state to continue later
+- [x] Save game state to continue later (v1.1: autosave to localStorage + resume banner)
 - [ ] Leaderboard across multiple games
 
 ---

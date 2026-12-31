@@ -16,6 +16,15 @@
     <div id="setup-screen" class="screen">
         <h1>⏰ Time's Up!</h1>
         <p class="tagline">Help your team guess words in 60 seconds</p>
+
+        <!-- Resume banner (shown when a saved game exists on this device) -->
+        <div id="resume-banner" class="resume-banner hidden">
+            <p>🕰️ A game in progress was found on this device.</p>
+            <div class="resume-buttons">
+                <button id="resume-btn" class="btn-primary">Resume Game</button>
+                <button id="discard-btn" class="btn-secondary">Start Fresh</button>
+            </div>
+        </div>
     
         <div class="setup-container">
             <!-- Team 1 Setup -->
