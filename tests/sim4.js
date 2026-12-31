@@ -168,7 +168,7 @@ const SETUP = `
 
   say('final: screen=' + currentScreen);
   say('named rounds on finals: ' + (finalScoresBreakdown.innerHTML.includes('Describe It') && finalScoresBreakdown.innerHTML.includes('Haiku Time')));
-  say('recall report on finals: ' + finalScoresBreakdown.innerHTML.includes('recall report'));
+  say('authors identified report on finals: ' + finalScoresBreakdown.innerHTML.includes('authors identified'));
 })();
 `);
 }
