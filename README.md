@@ -145,7 +145,7 @@ Sketch live on the on-screen pad (no letters or numbers!). Paper works too. Tap 
 The simplification that actually works live: the pitcher (whoever holds the phone) HOSTS. Read each word aloud and ask "WHO wrote this?" — own teammates race to name the author, first to call it wins the shout. Tap "Got It!" to reveal the author: "Yes! +1 ✓" if someone named them, "Skip ✗" if nobody did (word rotates, try again). Attribution can be credited to the guessing team as a whole — or track who called it first if the pitcher is keeping score. After this round, each player sees how often their words were recognized. Sneaky clue: weird word choices have fingerprints.
 
 #### Round 7: Haiku Time 🌸
-The FORK OF THE ROAD: first, go around the table — each player recalls the words THEY submitted (+1 for each you remember!). Tap 📜 The List to reveal everyone's words grouped by author. Then describe each word as a mini poem: haiku (5-7-5), a rhyming couplet, or song-lyric style, working from your own list. Artsy, poetic, chaotic.
+The FORK OF THE ROAD: first, go around the table — each player recalls the words THEY submitted (+1 for each you remember!). Tap 📜 The List: it opens as a roster of name buttons — each player taps THEIR name and only their words expand big. No hunting through a wall of text on one shared phone. Then describe each word as a mini poem: haiku (5-7-5), a rhyming couplet, or song-lyric style, working from your own list. Artsy, poetic, chaotic.
 
 #### Bonus Round: Telepathic 🧠 (optional)
 The joke round: mouth the word with zero sound while your team reads your lips. The game ends after Round 7 unless you dare to play this — on the Round 7 scoreboard you can "Play Bonus Round 🧠" or "Skip Bonus → Final Results 🏁".
@@ -190,7 +190,8 @@ After all rounds (7, plus the bonus if played):
 - 🎞️/♻️ **Word Bank modes** — Depleting (fast games) or Replay (words rotate back, every turn gets its full minute)
 - ✏️ **Live sketch pad** for the drawing round — undo, clear, 🙈 Hide Word, auto-clear between words
 - 🕵️ **Author reveal + per-player recall stats** for the "Who Wrote It?" round
-- 📜 **The List** — recall ritual for the Haiku round: see who wrote what, +1 per word you remember
+- 📜 **The List** — recall ritual for the Haiku round: tap-your-name accordion, each player expands only their own words, +1 per word you remember
+- 🎨 Drawing round canvas is scroll-locked — strokes won't drag the page around on phones
 - 🏷️ **Round names on the final dashboard** — relive each round by name
 - ⚖️ **Fairness:** the first team alternates every round; skips rotate instead of repeating
 - 🏁 **End Turn button** — stop a turn without waiting for the timer

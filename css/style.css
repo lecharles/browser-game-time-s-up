@@ -253,9 +253,56 @@ button:focus {
     border: 3px solid #1f2937;
     border-radius: 12px;
     touch-action: none;
+    overscroll-behavior: none;
     -webkit-user-select: none;
     user-select: none;
+    -webkit-touch-callout: none;
     cursor: crosshair;
+}
+
+/* Haiku "The List" — tap-your-name accordion */
+.list-name-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin: 6px 0;
+    padding: 12px 14px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    background: #ffffff;
+    border: 2px solid #c7d2fe;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.list-name-btn.open {
+    background: #eef2ff;
+    border-color: #4f46e5;
+}
+
+.list-count {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #6b7280;
+}
+
+.list-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 10px;
+    padding: 10px 12px;
+    background: #f5f3ff;
+    border: 2px dashed #8b5cf6;
+    border-radius: 10px;
+}
+
+.list-word {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #111827;
 }
 
 .sketch-pad.flipped canvas {

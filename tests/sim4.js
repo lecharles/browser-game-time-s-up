@@ -137,12 +137,26 @@ const SETUP = `
           clearChecked = true;
           continue;
         }
-        // Haiku round: The List
+        // Haiku round: The List — tap-your-name accordion
         if (currentRound === 7 && !listChecked) {
           const visible = !document.getElementById('show-list-btn').classList.contains('hidden');
           document.getElementById('show-list-btn')._onclick();
-          const hasNames = wordListPanel.innerHTML.includes('Bea') && wordListPanel.innerHTML.includes('Cal');
-          say('the list: button visible on R7=' + visible + ' shows authors=' + hasNames);
+          const hasButtons = wordListPanel.innerHTML.includes('data-author="Bea"')
+              && wordListPanel.innerHTML.includes('data-author="Cal"');
+          const startCollapsed = !wordListPanel.innerHTML.includes('class="list-words"');
+          listOpenAuthor = 'Bea';
+          renderWordList();
+          const opened = wordListPanel.innerHTML.includes('list-words');
+          // Expanding one name must not expose another author's words
+          const byA = {}; (allWords||[]).forEach(w => { byA[wordAuthors[w]] = byA[wordAuthors[w]]||[]; byA[wordAuthors[w]].push(w); });
+          const calWord = (byA['Cal']||[])[0];
+          const section = wordListPanel.innerHTML.split('list-words')[1] || '';
+          const leaks = calWord ? section.includes(calWord) : false;
+          say('the list: button visible on R7=' + visible + ' name buttons=' + hasButtons
+              + ' start collapsed=' + startCollapsed + ' tap opens=' + opened + ' no leak=' + !leaks);
+          listOpenAuthor = null;
+          renderWordList();
+          document.getElementById('show-list-btn')._onclick();
           listChecked = true;
         }
         startTurnBtn._onclick();

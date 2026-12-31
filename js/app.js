@@ -70,7 +70,7 @@ const ROUNDS = [
     {
         number: 7,
         name: "Haiku Time",
-        instructions: "FORK! First go around: recall YOUR words (+1 each you remember — tap 📜 the list). Then clue as haiku, rhyme or lyrics!",
+        instructions: "FORK! First go around: tap 📜 the list, tap YOUR name, recall your words (+1 each you remember). Then clue as haiku, rhyme or lyrics!",
         icon: "🌸"
     },
     {
@@ -1350,13 +1350,30 @@ the words they submitted (+1 each they remember), and then compose
 their verses from that list.
 */
 
+/*
+HAIKU "THE LIST" — tap-your-name accordion (playtest Dec 31 redesign)
+One long dump of everybody's words was unusable on a shared phone during
+the go-around. New flow: the panel shows one big button per player.
+Tap your name → YOUR words expand large; tap again (or another name) to
+switch. Each person recalls their words aloud (+1 each remembered),
+then the pitcher taps their name again for their verse clues.
+*/
+
+let listOpenAuthor = null;
+
 function toggleWordList() {
     if (!wordListPanel.classList.contains('hidden')) {
         wordListPanel.classList.add('hidden');
+        listOpenAuthor = null;
         return;
     }
+    listOpenAuthor = null;
+    renderWordList();
+    wordListPanel.classList.remove('hidden');
+}
 
-    // Build list grouped by author
+function renderWordList() {
+    // Group words by author, preserving team order (team1 players, then team2)
     const byAuthor = {};
     (allWords || []).forEach(word => {
         const author = wordAuthors[word] || 'Unknown';
@@ -1364,12 +1381,39 @@ function toggleWordList() {
         byAuthor[author].push(word);
     });
 
-    let html = '<h3>📜 Who wrote what — go around, recall your words (+1 each you remember)!</h3>';
-    Object.keys(byAuthor).forEach(author => {
-        html += `<p><strong>${author}:</strong> ${byAuthor[author].join(', ')}</p>`;
+    const orderedAuthors = [];
+    if (teams) {
+        teams.forEach(team => {
+            (team.players || []).forEach(name => {
+                if (byAuthor[name] && orderedAuthors.indexOf(name) === -1) {
+                    orderedAuthors.push(name);
+                }
+            });
+        });
+    }
+    Object.keys(byAuthor).forEach(a => {
+        if (orderedAuthors.indexOf(a) === -1) orderedAuthors.push(a);
+    });
+
+    let html = '<h3>📜 Tap your name — recall YOUR words aloud (+1 each you remember!)</h3>';
+    orderedAuthors.forEach(author => {
+        const open = listOpenAuthor === author;
+        html += `<button class="list-name-btn${open ? ' open' : ''}" data-author="${author}">👉 ${author} <span class="list-count">${byAuthor[author].length} words</span></button>`;
+        if (open) {
+            html += `<div class="list-words">${byAuthor[author].map(w => `<span class="list-word">${w}</span>`).join('')}</div>`;
+        }
     });
     wordListPanel.innerHTML = html;
-    wordListPanel.classList.remove('hidden');
+
+    const btns = wordListPanel.querySelectorAll
+        ? wordListPanel.querySelectorAll('.list-name-btn') : [];
+    btns.forEach(btn => {
+        btn.addEventListener('click', function () {
+            const author = this.getAttribute('data-author');
+            listOpenAuthor = (listOpenAuthor === author) ? null : author;
+            renderWordList();
+        });
+    });
 }
 
 /*
@@ -1919,6 +1963,15 @@ if (sketchReady()) {
     sketchCanvas.addEventListener('pointermove', sketchPointerMove);
     sketchCanvas.addEventListener('pointerup', sketchPointerUp);
     sketchCanvas.addEventListener('pointerleave', sketchPointerUp);
+    // iOS Safari: pointermove is passive for scrolling, so touch-action alone
+    // isn't enough when a stroke drags the page. These non-passive touch
+    // listeners hard-block scroll/rubber-band while a finger is down on the pad.
+    sketchCanvas.addEventListener('touchstart', function (e) {
+        if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    sketchCanvas.addEventListener('touchmove', function (e) {
+        if (e.cancelable) e.preventDefault();
+    }, { passive: false });
 }
 
 // Play Again button - resets game to setup screen
