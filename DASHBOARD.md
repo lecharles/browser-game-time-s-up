@@ -58,10 +58,24 @@ so this URL is safe to share with friends.
 
 ## 📈 Site Analytics (where folks hit from)
 
-GitHub Pages serves this as static files, so the game itself collects **nothing**.
-To add per-country traffic to this dashboard, the plan is a privacy-friendly
-counter (GoatCounter or similar) embedded in `index.html` — its public stats
-page and CSV export get summarized here. *(Pending: counter code signup.)*
+The game serves as pure static files — it collects **no personal data** and never
+sends gameplay anywhere. One invisible analytics line is embedded in `index.html`
+(GoatCounter: no cookies, no stored IPs, GDPR-exempt). It only reports page
+views, which gives us: **view counts, country, device/browser, and where
+visitors came from**.
+
+**Status: script is deployed and idle.** It goes live the moment the counter
+exists — 2 minutes, one time:
+
+1. Go to https://www.goatcounter.com → "Start counting"
+2. Counter name: **`timesup-party`** (if taken, pick any name and tell Carlos —
+   it's a one-line swap in `index.html`)
+3. Click the verification link in the email. Done — data starts immediately.
+
+Public live stats page (shareable with friends): **https://timesup-party.goatcounter.com/**
+
+Once enabled, this dashboard gets a weekly 🌍 traffic summary (top countries,
+devices, referrers) pulled from GoatCounter's stats.
 
 ---
 
