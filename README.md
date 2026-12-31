@@ -16,6 +16,7 @@ A fast-paced, team-based word-guessing party game where players race against a 6
 | **Duration** | 30-60 minutes |
 | **Rounds** | 7 themed rounds + optional bonus, same word pool each time |
 | **Turn Length** | 60 seconds per turn |
+| **Word Bank** | 🎞️ Depleting (fast) or ♻️ Replay (full-minute turns, words rotate) |
 | **Difficulty** | Easy to learn, challenging to master |
 
 ---
@@ -74,9 +75,9 @@ The game consists of **7 rounds** (plus an optional 🧠 bonus round) using the 
 | **Round 2: One Word** | Give only ONE single-word clue | 🔤 |
 | **Round 3: Charades** | Act it out in total silence — no sounds! | 🤫 |
 | **Round 4: Sound It Out** | Sounds only (hum, beep, animal noises…) — no words! | 🔊 |
-| **Round 5: Draw It** | Draw it on the on-screen pad (🔄 Flip to face your team) — or on paper! | 🎨 |
-| **Round 6: Who Wrote It?** | Eyes closed! Team guesses which player wrote the word, then "Got It!" reveals the author to confirm ✓/✗ | 🕵️ |
-| **Round 7: Haiku Time** | Clue it as a mini poem: haiku (5-7-5), a rhyme, or song lyrics | 🌸 |
+| **Round 5: Draw It** | Draw live on the on-screen pad — 🙈 Hide Word so the screen can face your team | 🎨 |
+| **Round 6: Who Wrote It?** | Eyes closed! Team guesses which player wrote the word, "Got It!" reveals the author to confirm ✓/✗ (per-player stats after) | 🕵️ |
+| **Round 7: Haiku Time** | FORK: go around and recall YOUR words (+1 each), then clue as haiku, rhyme or lyrics | 🌸 |
 | **Bonus: Telepathic** | Optional joke round — mouth the word silently, team reads lips | 🧠 |
 
 The team that goes **first alternates each round** for fairness.
@@ -138,13 +139,13 @@ Act it out with gestures only — total silence. Great for verbs and movies.
 No words, no gestures — sounds only. Hum the song, make the animal noise, rev the engine.
 
 #### Round 5: Draw It 🎨
-Sketch on the on-screen pad (no letters or numbers!). Tap 🔄 Flip so your team sees the drawing right-side up while you keep drawing. Paper works too.
+Sketch live on the on-screen pad (no letters or numbers!). Paper works too. Tap 🙈 Hide Word to blank the word so the whole screen can face your team while you keep drawing — the team sees the drawing appear live. The pad auto-clears the instant you hit Got It or Skip, so the next word is ready with zero fiddling. The page locks sideways wiggle so drawing doesn't drag the layout.
 
 #### Round 6: Who Wrote It? 🕵️
-The active player closes their eyes. The team looks at the word and names WHO submitted it. "Got It!" reveals the author — "Yes! +1 ✓" if you named them, "Nope ✗" to keep trying. Sneaky clue: weird word choices have fingerprints.
+The active player closes their eyes. The team looks at the word and names WHO submitted it. "Got It!" reveals the author — "Yes! +1 ✓" if you named them, "Nope ✗" to keep trying. Sneaky clue: weird word choices have fingerprints. After this round, each player sees how many of their words were correctly identified — useful intel (and bragging rights) for the rest of the night.
 
 #### Round 7: Haiku Time 🌸
-Describe the word as a mini poem — haiku (5-7-5), a rhyming couplet, or famous song-lyric style. Artsy and chaotic.
+The FORK OF THE ROAD: first, go around the table — each player recalls the words THEY submitted (+1 for each you remember!). Tap 📜 The List to reveal everyone's words grouped by author. Then describe each word as a mini poem: haiku (5-7-5), a rhyming couplet, or song-lyric style, working from your own list. Artsy, poetic, chaotic.
 
 #### Bonus Round: Telepathic 🧠 (optional)
 The joke round: mouth the word with zero sound while your team reads your lips. The game ends after Round 7 unless you dare to play this — on the Round 7 scoreboard you can "Play Bonus Round 🧠" or "Skip Bonus → Final Results 🏁".
@@ -186,8 +187,11 @@ After all rounds (7, plus the bonus if played):
 - 📊 **Automatic score tracking** for both teams
 - 🎲 **Random word selection** from the pool
 - 🎭 **7 themed rounds + optional bonus** — describe, one word, charades, sounds, draw, who wrote it, haiku, telepathic
-- ✏️ **On-screen sketch pad** for the drawing round (undo, clear, 🔄 flip for your team)
-- 🕵️ **Author reveal** for the "Who Wrote It?" round
+- 🎞️/♻️ **Word Bank modes** — Depleting (fast games) or Replay (words rotate back, every turn gets its full minute)
+- ✏️ **Live sketch pad** for the drawing round — undo, clear, 🙈 Hide Word, auto-clear between words
+- 🕵️ **Author reveal + per-player recall stats** for the "Who Wrote It?" round
+- 📜 **The List** — recall ritual for the Haiku round: see who wrote what, +1 per word you remember
+- 🏷️ **Round names on the final dashboard** — relive each round by name
 - ⚖️ **Fairness:** the first team alternates every round; skips rotate instead of repeating
 - 🏁 **End Turn button** — stop a turn without waiting for the timer
 - 💾 **Autosave + resume** — accidental refresh won't lose the game (no backend needed)

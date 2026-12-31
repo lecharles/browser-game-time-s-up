@@ -16,6 +16,13 @@ const MAX_PLAYERS_PER_TEAM = 4;
 const MIN_WORDS_PER_PLAYER = 3;
 const MAX_WORDS_PER_PLAYER = 5;
 
+// Word bank modes (setup choice)
+// deplete: guessed words leave the pool — fast games, turns may end early
+// replay:  guessed words rotate back to the pool — every turn gets its
+//          full 60s; a word can only score once per turn to prevent farming
+const MODE_DEPLETE = 'deplete';
+const MODE_REPLAY = 'replay';
+
 // Round definitions
 // Optional flags per round:
 //   drawPad:      show the on-screen sketch pad during the turn (drawing round)
@@ -63,7 +70,7 @@ const ROUNDS = [
     {
         number: 7,
         name: "Haiku Time",
-        instructions: "Clue it as a mini poem: haiku (5-7-5), a rhyme, or song lyrics!",
+        instructions: "FORK! First go around: recall YOUR words (+1 each you remember — tap 📜 the list). Then clue as haiku, rhyme or lyrics!",
         icon: "🌸"
     },
     {
@@ -142,6 +149,15 @@ let turnsCompletedInRound; // How many turns have been completed so far
 // Audio state
 let isMuted = false; // Sound on/off state
 
+// Word bank mode: 'deplete' (fast) or 'replay' (full minutes)
+let gameMode = MODE_DEPLETE;
+
+// Words already scored this turn (Replay mode: no farming same word twice in one turn)
+let turnScored;
+
+// Who Wrote It? round stats: { playerName: { total, correct } }
+let authorStats;
+
 console.log('State variables initialized');
 
 /*------------------------ Cached Element References ------------------------*/
@@ -166,6 +182,10 @@ const discardBtn = document.getElementById('discard-btn');
 
 // Key used to persist the in-progress game on this device
 const SAVE_KEY = 'timesUpSave';
+
+// Word-bank mode selectors (setup screen)
+const modeDepleteBtn = document.getElementById('mode-deplete-btn');
+const modeReplayBtn = document.getElementById('mode-replay-btn');
 
 // Verify elements were found
 console.log('Setup screen elements cached:', {
@@ -227,7 +247,15 @@ const sketchPad = document.getElementById('sketch-pad');
 const sketchCanvas = document.getElementById('sketch-canvas');
 const sketchUndoBtn = document.getElementById('sketch-undo-btn');
 const sketchClearBtn = document.getElementById('sketch-clear-btn');
-const sketchFlipBtn = document.getElementById('sketch-flip-btn');
+const hideWordBtn = document.getElementById('hide-word-btn');
+const wordCard = document.getElementById('word-card');
+
+// Word list panel (Haiku round recall ritual)
+const showListBtn = document.getElementById('show-list-btn');
+const wordListPanel = document.getElementById('word-list-panel');
+
+// Who Wrote It? stats box (round results screen)
+const authorStatsBox = document.getElementById('author-stats');
 
 // Verify gameplay elements were found
 console.log('Gameplay screen elements cached:', {
@@ -304,6 +332,8 @@ function saveState() {
             currentWordEntryPlayerIndex: currentWordEntryPlayerIndex,
             allPlayersList: allPlayersList,
             wordAuthors: wordAuthors,
+            gameMode: gameMode,
+            authorStats: authorStats,
             isMuted: isMuted
         }));
         console.log('Game state saved');
@@ -360,6 +390,16 @@ function resumeGame() {
         currentWordEntryPlayerIndex = saved.currentWordEntryPlayerIndex || 0;
         allPlayersList = saved.allPlayersList;
         wordAuthors = saved.wordAuthors || {};
+        gameMode = saved.gameMode || MODE_DEPLETE;
+        authorStats = saved.authorStats || {};
+        turnScored = new Set();
+        if (gameMode === MODE_REPLAY) {
+            modeReplayBtn.classList.add('mode-selected');
+            modeDepleteBtn.classList.remove('mode-selected');
+        } else {
+            modeDepleteBtn.classList.add('mode-selected');
+            modeReplayBtn.classList.remove('mode-selected');
+        }
         isMuted = !!saved.isMuted;
         muteBtn.textContent = isMuted ? '🔇' : '🔊';
 
@@ -398,12 +438,25 @@ function init() {
     allWords = [];
     availableWords = [];
     wordAuthors = {};
+    turnScored = new Set();
+    authorStats = {};
 
-    // Hide turn-dependent UI (author reveal, sketch pad)
+    // Reset word-bank mode selector to default
+    gameMode = MODE_DEPLETE;
+    if (modeDepleteBtn && modeReplayBtn) {
+        modeDepleteBtn.classList.add('mode-selected');
+        modeReplayBtn.classList.remove('mode-selected');
+    }
+
+    // Hide turn-dependent UI (author reveal, sketch pad, word list, stats)
     authorReveal.classList.add('hidden');
     sketchPad.classList.add('hidden');
     sketchPad.classList.remove('flipped');
     skipBonusBtn.classList.add('hidden');
+    wordListPanel.classList.add('hidden');
+    showListBtn.classList.add('hidden');
+    wordCard.classList.remove('word-hidden');
+    authorStatsBox.innerHTML = '';
 
     // Reset game position
     currentRound = 1;
@@ -683,6 +736,13 @@ function startRound() {
     authorReveal.classList.add('hidden');
     sketchPad.classList.add('hidden');
     sketchPad.classList.remove('flipped');
+    wordListPanel.classList.add('hidden');
+    wordCard.classList.remove('word-hidden');
+
+    // Fresh author stats whenever the Who Wrote It? round begins
+    if (currentRound === 6) {
+        authorStats = {};
+    }
 
     // Calculate total turns for this round
     // Each player from each team goes once = team1 players + team2 players
@@ -729,6 +789,14 @@ function renderGameplay() {
     wordDisplayContainer.classList.add('hidden');
     timesUpMessage.classList.add('hidden');
 
+    // Haiku round (7): offer the word-list recall ritual
+    if (currentRound === 7) {
+        showListBtn.classList.remove('hidden');
+    } else {
+        showListBtn.classList.add('hidden');
+        wordListPanel.classList.add('hidden');
+    }
+
     // Persist the new turn pointer (renderGameplay is also called directly,
     // outside render(), right after the turn advances)
     saveState();
@@ -763,6 +831,14 @@ function startTurn() {
     // Reset timer
     timeRemaining = TIMER_DURATION;
     timerRunning = true;
+
+    // Fresh turn: in Replay mode, words scored in previous turns can score again
+    if (!turnScored) turnScored = new Set();
+    turnScored.clear();
+
+    // Word visible again (drawing round hide-toggle resets each turn)
+    wordCard.classList.remove('word-hidden');
+    if (hideWordBtn) hideWordBtn.textContent = '🙈 Hide Word';
 
     // Start countdown
     startTimer();
@@ -877,20 +953,35 @@ function showRandomWord() {
         return;
     }
 
-    // Pick random index
-    const randomIndex = Math.floor(Math.random() * availableWords.length);
+    // Replay mode: prefer words not already scored this turn.
+    // If every remaining word was already scored, this turn has nothing
+    // left to earn — end it (the minute is honestly spent).
+    let pool = availableWords;
+    if (gameMode === MODE_REPLAY && turnScored && turnScored.size > 0) {
+        pool = availableWords.filter(word => !turnScored.has(word));
+        if (pool.length === 0) {
+            console.log('All pool words scored this turn already. Ending turn.');
+            endTurn();
+            return;
+        }
+    }
 
-    // Get the word at that index
-    currentWord = availableWords[randomIndex];
-    currentWordIndex = randomIndex;
+    // Pick random index within the eligible pool
+    const pickIndex = Math.floor(Math.random() * pool.length);
+    currentWord = pool[pickIndex];
+    currentWordIndex = availableWords.indexOf(currentWord);
 
     // Display the word (uppercase for emphasis)
     currentWordDisplay.textContent = currentWord.toUpperCase();
 
     // Update words remaining
-    wordsRemainingDisplay.textContent = `Words left: ${availableWords.length}`;
+    if (gameMode === MODE_REPLAY) {
+        wordsRemainingDisplay.textContent = `Pool: ${availableWords.length} ♻️ (${pool.length} fresh this turn)`;
+    } else {
+        wordsRemainingDisplay.textContent = `Words left: ${availableWords.length}`;
+    }
 
-    console.log('Showing word:', currentWord, 'at index:', randomIndex);
+    console.log('Showing word:', currentWord, 'at index:', currentWordIndex);
 }
 
 /*
@@ -1012,6 +1103,13 @@ function renderRoundResults() {
         nextRoundBtn.textContent = 'Start Next Round ▶️';
         skipBonusBtn.classList.add('hidden');
     }
+
+    // Who Wrote It? round (6) just finished: show per-player guess stats
+    if (currentRound - 1 === 6) {
+        renderAuthorStats(authorStatsBox);
+    } else {
+        authorStatsBox.innerHTML = '';
+    }
 }
 
 /*
@@ -1093,10 +1191,14 @@ function renderFinalResults() {
     let breakdownHTML = '<table style="width: 100%; text-align: center;">';
     breakdownHTML += '<tr><th>Round</th><th>' + teams[0].name + '</th><th>' + teams[1].name + '</th></tr>';
 
-    // Add row for each round
+    // Add row for each round (with the round's name and icon)
     for (let i = 0; i < teams[0].roundScores.length; i++) {
+        const roundInfo = ROUNDS[i];
+        const label = roundInfo
+            ? `Round ${i + 1}: ${roundInfo.name} ${roundInfo.icon}`
+            : 'Round ' + (i + 1);
         breakdownHTML += '<tr>';
-        breakdownHTML += '<td>Round ' + (i + 1) + '</td>';
+        breakdownHTML += '<td style="text-align: left;">' + label + '</td>';
         breakdownHTML += '<td>' + teams[0].roundScores[i] + '</td>';
         breakdownHTML += '<td>' + teams[1].roundScores[i] + '</td>';
         breakdownHTML += '</tr>';
@@ -1112,6 +1214,16 @@ function renderFinalResults() {
     breakdownHTML += '</table>';
 
     finalScoresBreakdown.innerHTML = breakdownHTML;
+
+    // Who Wrote It? recap on the finals dashboard
+    if (authorStats && Object.keys(authorStats).length > 0) {
+        let statsHTML = '<h3 style="margin-top: 16px;">🕵️ Who Wrote It? — recall report</h3>';
+        Object.keys(authorStats).forEach(name => {
+            const s = authorStats[name];
+            statsHTML += `<p>${name}'s words identified: <strong>${s.correct} / ${s.total}</strong></p>`;
+        });
+        finalScoresBreakdown.innerHTML += statsHTML;
+    }
 
     console.log('Final results rendered');
 }
@@ -1149,6 +1261,12 @@ function scoreCurrentWord() {
 
     authorReveal.classList.add('hidden');
 
+    // Who Wrote It? round: credit the author's stat line
+    const roundInfo = ROUNDS[currentRound - 1];
+    if (roundInfo && roundInfo.revealAuthor) {
+        recordAuthorResult(true);
+    }
+
     // Add point to current team
     teams[currentTeamIndex].score++;
     console.log(`${teams[currentTeamIndex].name} score is now:`, teams[currentTeamIndex].score);
@@ -1156,9 +1274,23 @@ function scoreCurrentWord() {
     // Update score display
     updateScores();
 
-    // Remove word from available pool
-    availableWords.splice(currentWordIndex, 1);
-    console.log('Word removed. Words remaining:', availableWords.length);
+    // Drawing round: the moment a word resolves, wipe the pad for the
+    // next artist — no manual clearing needed
+    if (roundInfo && roundInfo.drawPad) {
+        sketchClear();
+    }
+
+    if (gameMode === MODE_REPLAY) {
+        // Replay mode: word rotates to the back of the pool and can score
+        // again on a LATER turn, but not twice in this same turn.
+        turnScored.add(currentWord);
+        const scoredWord = availableWords.splice(currentWordIndex, 1)[0];
+        availableWords.push(scoredWord);
+    } else {
+        // Depleting mode: word leaves the pool for the rest of the round
+        availableWords.splice(currentWordIndex, 1);
+    }
+    console.log('Word scored. Pool now:', availableWords.length);
 
     // Persist score + pool change immediately
     saveState();
@@ -1180,9 +1312,64 @@ HANDLE AUTHOR REVEAL ANSWERS (Who Wrote It? round)
 
 function handleRevealWrong() {
     console.log('Team did not name the author. Word stays in pool.');
+    recordAuthorResult(false);
     authorReveal.classList.add('hidden');
     rotateSkippedWord();
     showNextWordAvoidingSkipped();
+}
+
+/*
+AUTHOR STATS (Who Wrote It? round)
+Tracks, per word-author, how often the guessing team correctly named
+them. Shown on the round-6 results and on the final dashboard.
+*/
+
+function recordAuthorResult(correct) {
+    const author = wordAuthors[currentWord];
+    if (!author) return;
+    if (!authorStats) authorStats = {};
+    if (!authorStats[author]) authorStats[author] = { total: 0, correct: 0 };
+    authorStats[author].total++;
+    if (correct) authorStats[author].correct++;
+    console.log('Author stat:', author, authorStats[author]);
+}
+
+function renderAuthorStats(box) {
+    let html = '';
+    Object.keys(authorStats || {}).forEach(name => {
+        const s = authorStats[name];
+        html += `<p>🕵️ <strong>${name}</strong>'s words identified: ${s.correct} / ${s.total}</p>`;
+    });
+    box.innerHTML = html;
+}
+
+/*
+WORD LIST PANEL (Haiku round fork-of-road ritual)
+Reveals every word with its author so players can go around, recall
+the words they submitted (+1 each they remember), and then compose
+their verses from that list.
+*/
+
+function toggleWordList() {
+    if (!wordListPanel.classList.contains('hidden')) {
+        wordListPanel.classList.add('hidden');
+        return;
+    }
+
+    // Build list grouped by author
+    const byAuthor = {};
+    (allWords || []).forEach(word => {
+        const author = wordAuthors[word] || 'Unknown';
+        if (!byAuthor[author]) byAuthor[author] = [];
+        byAuthor[author].push(word);
+    });
+
+    let html = '<h3>📜 Who wrote what — go around, recall your words (+1 each you remember)!</h3>';
+    Object.keys(byAuthor).forEach(author => {
+        html += `<p><strong>${author}:</strong> ${byAuthor[author].join(', ')}</p>`;
+    });
+    wordListPanel.innerHTML = html;
+    wordListPanel.classList.remove('hidden');
 }
 
 /*
@@ -1221,6 +1408,14 @@ function handleSkip() {
         console.log('No more words! Ending turn...');
         endTurn();
         return;
+    }
+
+    // Drawing round: wipe the canvas for the next word too
+    const roundInfo = ROUNDS[currentRound - 1];
+    if (roundInfo && roundInfo.drawPad) {
+        sketchClear();
+        wordCard.classList.remove('word-hidden');
+        if (hideWordBtn) hideWordBtn.textContent = '🙈 Hide Word';
     }
 
     // Rotate the skipped word to the END of the pool and show a
@@ -1583,15 +1778,6 @@ function sketchClear() {
     sketchSetup();
 }
 
-function sketchFlip() {
-    // classList.toggle isn't used to keep the stub environment simple
-    if (sketchPad.classList.contains('flipped')) {
-        sketchPad.classList.remove('flipped');
-    } else {
-        sketchPad.classList.add('flipped');
-    }
-}
-
 function sketchPointerDown(e) {
     if (!sketchCtx || availableWords === undefined) return;
     sketchDrawing = true;
@@ -1700,7 +1886,33 @@ revealWrongBtn.addEventListener('click', handleRevealWrong);
 // Sketch pad controls (Draw It round)
 sketchUndoBtn.addEventListener('click', sketchUndo);
 sketchClearBtn.addEventListener('click', sketchClear);
-sketchFlipBtn.addEventListener('click', sketchFlip);
+
+// Hide Word toggle (Draw It round): hides the word card so the whole
+// screen can face the guessing team while the artist keeps drawing live
+hideWordBtn.addEventListener('click', function () {
+    if (wordCard.classList.contains('word-hidden')) {
+        wordCard.classList.remove('word-hidden');
+        hideWordBtn.textContent = '🙈 Hide Word';
+    } else {
+        wordCard.classList.add('word-hidden');
+        hideWordBtn.textContent = '👀 Show Word';
+    }
+});
+
+// Word list panel (Haiku round recall ritual)
+showListBtn.addEventListener('click', toggleWordList);
+
+// Word-bank mode selector (setup screen)
+modeDepleteBtn.addEventListener('click', function () {
+    gameMode = MODE_DEPLETE;
+    modeDepleteBtn.classList.add('mode-selected');
+    modeReplayBtn.classList.remove('mode-selected');
+});
+modeReplayBtn.addEventListener('click', function () {
+    gameMode = MODE_REPLAY;
+    modeReplayBtn.classList.add('mode-selected');
+    modeDepleteBtn.classList.remove('mode-selected');
+});
 
 if (sketchReady()) {
     sketchCanvas.addEventListener('pointerdown', sketchPointerDown);

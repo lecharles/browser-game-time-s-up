@@ -56,6 +56,15 @@
             </div>
         </div>
     
+        <!-- Word bank mode -->
+        <div class="mode-select">
+            <h3>Word Bank</h3>
+            <div class="mode-buttons">
+                <button id="mode-deplete-btn" class="mode-btn mode-selected" title="Guessed words disappear — faster games">🎞️ Depleting <small>· fast games</small></button>
+                <button id="mode-replay-btn" class="mode-btn" title="Guessed words rotate back — everyone gets their full minute">♻️ Replay <small>· full 60s turns</small></button>
+            </div>
+        </div>
+
         <button id="start-game-btn" class="btn-primary">Start Game</button>
         <p class="error-message" id="setup-error"></p>
     </div>
@@ -102,6 +111,8 @@
         <div id="turn-info">
             <p id="current-turn-display">Alex (Team 1)'s turn</p>
             <button id="start-turn-btn" class="btn-primary">Start Turn</button>
+            <button id="show-list-btn" class="btn-secondary hidden">📜 The List (who wrote what)</button>
+            <div id="word-list-panel" class="word-list hidden"></div>
         </div>
     
         <!-- Word Display (shown during active turn) -->
@@ -110,7 +121,7 @@
                 <p id="timer">1:00</p>
             </div>
     
-            <div class="word-card">
+            <div class="word-card" id="word-card">
                 <p id="current-word">WORD</p>
             </div>
 
@@ -118,9 +129,9 @@
             <div id="sketch-pad" class="sketch-pad hidden">
                 <canvas id="sketch-canvas"></canvas>
                 <div class="sketch-controls">
+                    <button id="hide-word-btn" class="btn-small">🙈 Hide Word</button>
                     <button id="sketch-undo-btn" class="btn-small">↩ Undo</button>
                     <button id="sketch-clear-btn" class="btn-small">🗑 Clear</button>
-                    <button id="sketch-flip-btn" class="btn-small">🔄 Flip</button>
                 </div>
             </div>
 
@@ -167,6 +178,9 @@
                 <p><span id="total-team1-name">Team 1</span>: <span id="total-team1-score">0</span> points</p>
                 <p><span id="total-team2-name">Team 2</span>: <span id="total-team2-score">0</span> points</p>
             </div>
+
+            <!-- Who Wrote It? round stats (populated by JS after round 6) -->
+            <div id="author-stats" class="author-stats"></div>
         </div>
     
         <button id="next-round-btn" class="btn-primary">Start Next Round ▶️</button>
@@ -209,6 +223,7 @@
             <ol>
                 <li>Form two teams with 2-4 players each (teams must be equal size)</li>
                 <li>Enter team names and player names</li>
+                <li>Pick your Word Bank: 🎞️ Depleting (words disappear — fast) or ♻️ Replay (words rotate back — every turn gets the full 60s)</li>
                 <li>Each player submits 3-5 words (people, places, things, phrases)</li>
             </ol>
     
@@ -227,9 +242,9 @@
                 <li><strong>One Word 🔤</strong> — only ONE single-word clue (not the word itself)</li>
                 <li><strong>Charades 🤫</strong> — act it out in total silence, no sounds allowed</li>
                 <li><strong>Sound It Out 🔊</strong> — sounds only: hum, beep, animal noises… no words!</li>
-                <li><strong>Draw It 🎨</strong> — draw on the on-screen pad (or paper!), no letters. Tap 🔄 Flip to turn the phone to your team</li>
-                <li><strong>Who Wrote It? 🕵️</strong> — active player closes their eyes; the team guesses which player wrote each word, "Got It!" reveals the author, then confirm ✓ or ✗</li>
-                <li><strong>Haiku Time 🌸</strong> — clue it as a mini poem: haiku (5-7-5), a rhyme, or song lyrics</li>
+                <li><strong>Draw It 🎨</strong> — draw live on the on-screen pad (or paper!), no letters. 🙈 Hide Word hides the word so the whole screen can face your team; the pad auto-clears on Got It/Skip</li>
+                <li><strong>Who Wrote It? 🕵️</strong> — active player closes their eyes; the team guesses which player wrote each word, "Got It!" reveals the author, then confirm ✓ or ✗ — per-player stats on the scoreboard after</li>
+                <li><strong>Haiku Time 🌸</strong> — FORK: first go around and recall YOUR words (+1 each you remember, tap 📜 The List), then clue as haiku (5-7-5), a rhyme, or song lyrics</li>
                 <li><strong>Telepathic 🧠 (bonus, optional)</strong> — the joke round: mouth the word silently, team reads your lips</li>
             </ol>
 
