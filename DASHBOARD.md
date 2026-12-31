@@ -64,15 +64,11 @@ sends gameplay anywhere. One invisible analytics line is embedded in `index.html
 views, which gives us: **view counts, country, device/browser, and where
 visitors came from**.
 
-**Status: script is deployed and idle.** It goes live the moment the counter
-exists — 2 minutes, one time:
+**Status: counter is LIVE** (created Dec 31, account name `lecharles`). One
+housekeeping step: click the verification link GoatCounter emailed to your
+Gmail inbox so the account doesn't expire.
 
-1. Go to https://www.goatcounter.com → "Start counting"
-2. Counter name: **`timesup-party`** (if taken, pick any name and tell Carlos —
-   it's a one-line swap in `index.html`)
-3. Click the verification link in the email. Done — data starts immediately.
-
-Public live stats page (shareable with friends): **https://timesup-party.goatcounter.com/**
+Public live stats page (shareable with friends): **https://lecharles.goatcounter.com/**
 
 Once enabled, this dashboard gets a weekly 🌍 traffic summary (top countries,
 devices, referrers) pulled from GoatCounter's stats.
