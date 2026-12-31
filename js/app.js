@@ -63,7 +63,7 @@ const ROUNDS = [
     {
         number: 6,
         name: "Who Wrote It?",
-        instructions: "Active player close your eyes! Team: who wrote this word? \"Got It!\" reveals the author",
+        instructions: "You're the HOST! Read each word aloud and ask: WHO wrote this? First teammate to name the author wins it. \"Got It!\" reveals the author — confirm ✓, or Skip ✗",
         icon: "🕵️",
         revealAuthor: true
     },
@@ -1217,10 +1217,10 @@ function renderFinalResults() {
 
     // Who Wrote It? recap on the finals dashboard
     if (authorStats && Object.keys(authorStats).length > 0) {
-        let statsHTML = '<h3 style="margin-top: 16px;">🕵️ Who Wrote It? — recall report</h3>';
+        let statsHTML = '<h3 style="margin-top: 16px;">🕵️ Who Wrote It? — authors identified</h3>';
         Object.keys(authorStats).forEach(name => {
             const s = authorStats[name];
-            statsHTML += `<p>${name}'s words identified: <strong>${s.correct} / ${s.total}</strong></p>`;
+            statsHTML += `<p>${name}'s words guessed by teams: <strong>${s.correct} / ${s.total}</strong></p>`;
         });
         finalScoresBreakdown.innerHTML += statsHTML;
     }
@@ -1242,7 +1242,7 @@ function handleGotIt() {
     // In reveal rounds: first "Got It" press shows the author
     if (roundInfo && roundInfo.revealAuthor && authorReveal.classList.contains('hidden')) {
         const author = wordAuthors[currentWord] || 'Unknown';
-        authorRevealText.textContent = `"${currentWord}" was written by ${author} — did your team name them?`;
+        authorRevealText.textContent = `"${currentWord}" was written by ${author} — did anyone on your team name them?`;
         authorReveal.classList.remove('hidden');
         console.log('Author revealed:', author, 'for word:', currentWord);
         return;
@@ -1338,7 +1338,7 @@ function renderAuthorStats(box) {
     let html = '';
     Object.keys(authorStats || {}).forEach(name => {
         const s = authorStats[name];
-        html += `<p>🕵️ <strong>${name}</strong>'s words identified: ${s.correct} / ${s.total}</p>`;
+        html += `<p>🕵️ <strong>${name}</strong>'s words guessed by teams: ${s.correct} / ${s.total}</p>`;
     });
     box.innerHTML = html;
 }

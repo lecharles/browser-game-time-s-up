@@ -76,7 +76,7 @@ The game consists of **7 rounds** (plus an optional 🧠 bonus round) using the 
 | **Round 3: Charades** | Act it out in total silence — no sounds! | 🤫 |
 | **Round 4: Sound It Out** | Sounds only (hum, beep, animal noises…) — no words! | 🔊 |
 | **Round 5: Draw It** | Draw live on the on-screen pad — 🙈 Hide Word so the screen can face your team | 🎨 |
-| **Round 6: Who Wrote It?** | Eyes closed! Team guesses which player wrote the word, "Got It!" reveals the author to confirm ✓/✗ (per-player stats after) | 🕵️ |
+| **Round 6: Who Wrote It?** | Pitcher hosts: reads the word, asks "who wrote this?" — first teammate to name the author calls it; "Got It!" reveals to confirm ✓/✗ | 🕵️ |
 | **Round 7: Haiku Time** | FORK: go around and recall YOUR words (+1 each), then clue as haiku, rhyme or lyrics | 🌸 |
 | **Bonus: Telepathic** | Optional joke round — mouth the word silently, team reads lips | 🧠 |
 
@@ -142,7 +142,7 @@ No words, no gestures — sounds only. Hum the song, make the animal noise, rev 
 Sketch live on the on-screen pad (no letters or numbers!). Paper works too. Tap 🙈 Hide Word to blank the word so the whole screen can face your team while you keep drawing — the team sees the drawing appear live. The pad auto-clears the instant you hit Got It or Skip, so the next word is ready with zero fiddling. The page locks sideways wiggle so drawing doesn't drag the layout.
 
 #### Round 6: Who Wrote It? 🕵️
-The active player closes their eyes. The team looks at the word and names WHO submitted it. "Got It!" reveals the author — "Yes! +1 ✓" if you named them, "Nope ✗" to keep trying. Sneaky clue: weird word choices have fingerprints. After this round, each player sees how many of their words were correctly identified — useful intel (and bragging rights) for the rest of the night.
+The simplification that actually works live: the pitcher (whoever holds the phone) HOSTS. Read each word aloud and ask "WHO wrote this?" — own teammates race to name the author, first to call it wins the shout. Tap "Got It!" to reveal the author: "Yes! +1 ✓" if someone named them, "Skip ✗" if nobody did (word rotates, try again). Attribution can be credited to the guessing team as a whole — or track who called it first if the pitcher is keeping score. After this round, each player sees how often their words were recognized. Sneaky clue: weird word choices have fingerprints.
 
 #### Round 7: Haiku Time 🌸
 The FORK OF THE ROAD: first, go around the table — each player recalls the words THEY submitted (+1 for each you remember!). Tap 📜 The List to reveal everyone's words grouped by author. Then describe each word as a mini poem: haiku (5-7-5), a rhyming couplet, or song-lyric style, working from your own list. Artsy, poetic, chaotic.
@@ -212,6 +212,8 @@ After all rounds (7, plus the bonus if played):
 ---
 
 ## 🚀 How to Play
+
+📊 **Party dashboard** (sessions, leaderboard, shareable): [DASHBOARD.md](DASHBOARD.md)
 
 **Option 1: Play Online (Recommended)**
 

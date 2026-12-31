@@ -155,7 +155,7 @@ const SETUP = `
       }
       if (completedRoundNumber.textContent === '6' && !statsChecked) {
         const s = document.getElementById('author-stats').innerHTML;
-        say('R6 results author stats: ' + (s.includes('identified') ? 'shown -> ' + s.replace(/<[^>]+>/g, ' ').trim().slice(0, 90) : '*** MISSING ***'));
+        say('R6 results author stats: ' + (s.includes('guessed by teams') ? 'shown -> ' + s.replace(/<[^>]+>/g, ' ').trim().slice(0, 90) : '*** MISSING ***'));
         statsChecked = true;
       }
       if (completedRoundNumber.textContent === '7') {
