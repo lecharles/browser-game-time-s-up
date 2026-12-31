@@ -132,9 +132,8 @@ loadApp(`
   nextRoundBtn._onclick();
   say('round 2: screen=' + currentScreen + ' pool=' + availableWords.length + ' scoreDisplays=' + team1ScoreDisplay.textContent + '-' + team2ScoreDisplay.textContent);
   playTurn(3); playTurn(3); playTurn(3); playTurn(3);
-  say('final: screen=' + currentScreen + ' winner=' + winnerAnnouncement.textContent + ' | ' + finalScoreSummary.textContent);
-  say('breakdown: ' + finalScoresBreakdown.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim());
-  say('save cleared after final: ' + (localStorage.getItem('timesUpSave') ? 'NO' : 'yes'));
+  say('after round 2: screen=' + currentScreen + ' (expect round-results now, 8 rounds) | roundScores=' + teams[0].roundScores.length);
+  say('save still present mid-game: ' + (localStorage.getItem('timesUpSave') ? 'yes' : 'NO'));
 
   // Play Again resets to setup with no stale banner state
   document.getElementById('play-again-btn')._onclick();

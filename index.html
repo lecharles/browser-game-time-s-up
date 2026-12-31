@@ -113,10 +113,30 @@
             <div class="word-card">
                 <p id="current-word">WORD</p>
             </div>
+
+            <!-- Sketch pad (Draw It round) -->
+            <div id="sketch-pad" class="sketch-pad hidden">
+                <canvas id="sketch-canvas"></canvas>
+                <div class="sketch-controls">
+                    <button id="sketch-undo-btn" class="btn-small">↩ Undo</button>
+                    <button id="sketch-clear-btn" class="btn-small">🗑 Clear</button>
+                    <button id="sketch-flip-btn" class="btn-small">🔄 Flip</button>
+                </div>
+            </div>
+
+            <!-- Author reveal (Who Wrote It? round) -->
+            <div id="author-reveal" class="author-reveal hidden">
+                <p id="author-reveal-text"></p>
+                <div class="reveal-buttons">
+                    <button id="reveal-correct-btn" class="btn-success btn-inline">Yes! +1 ✓</button>
+                    <button id="reveal-wrong-btn" class="btn-secondary btn-inline">Nope ✗</button>
+                </div>
+            </div>
     
             <div class="action-buttons">
                 <button id="got-it-btn" class="btn-success">Got It! ✓</button>
                 <button id="skip-btn" class="btn-skip">Skip ⏭</button>
+                <button id="end-turn-btn" class="btn-end">End Turn 🏁</button>
             </div>
     
             <p id="words-remaining">Words left: 0</p>
@@ -149,7 +169,8 @@
             </div>
         </div>
     
-        <button id="next-round-btn" class="btn-primary">Start Next Round</button>
+        <button id="next-round-btn" class="btn-primary">Start Next Round ▶️</button>
+        <button id="skip-bonus-btn" class="btn-secondary hidden">Skip Bonus → Final Results 🏁</button>
     </div>
     
     
@@ -192,30 +213,35 @@
             </ol>
     
             <h3>Gameplay</h3>
-            <p><strong>Round 1: Describe It 💬</strong></p>
+            <p>Teams alternate turns. Each turn lasts 60 seconds with the SAME word pool all game:</p>
             <ul>
-                <li>Describe the word using any words EXCEPT the word itself</li>
-                <li>Teams alternate turns</li>
-                <li>Each turn lasts 60 seconds</li>
                 <li>Click "Got It!" when your team guesses correctly (1 point + word removed)</li>
-                <li>Click "Skip" if you can't get the word (word stays in pool)</li>
+                <li>Click "Skip ⏭" if you can't get the word (word moves to the back of the pool)</li>
+                <li>Click "End Turn 🏁" to stop early without waiting for the timer</li>
+                <li>The team that goes first alternates each round — it's fair!</li>
             </ul>
-    
-            <p><strong>Round 2: One Word 🔤</strong></p>
-            <ul>
-                <li>Same words, new challenge!</li>
-                <li>Give only ONE single-word clue (not the word itself)</li>
-                <li>Same rules as Round 1</li>
-            </ul>
-    
+
+            <p><strong>The 7 Rounds (plus 1 bonus) 🎉</strong></p>
+            <ol>
+                <li><strong>Describe It 💬</strong> — use any words EXCEPT the word itself</li>
+                <li><strong>One Word 🔤</strong> — only ONE single-word clue (not the word itself)</li>
+                <li><strong>Charades 🤫</strong> — act it out in total silence, no sounds allowed</li>
+                <li><strong>Sound It Out 🔊</strong> — sounds only: hum, beep, animal noises… no words!</li>
+                <li><strong>Draw It 🎨</strong> — draw on the on-screen pad (or paper!), no letters. Tap 🔄 Flip to turn the phone to your team</li>
+                <li><strong>Who Wrote It? 🕵️</strong> — active player closes their eyes; the team guesses which player wrote each word, "Got It!" reveals the author, then confirm ✓ or ✗</li>
+                <li><strong>Haiku Time 🌸</strong> — clue it as a mini poem: haiku (5-7-5), a rhyme, or song lyrics</li>
+                <li><strong>Telepathic 🧠 (bonus, optional)</strong> — the joke round: mouth the word silently, team reads your lips</li>
+            </ol>
+
             <h3>Winning</h3>
-            <p>After both rounds, the team with the most points wins! 🏆</p>
-    
+            <p>Points accumulate every round. The game ends after Round 7 (play the bonus round if the group dares). Most points wins! 🏆</p>
+
             <h3>Tips</h3>
             <ul>
                 <li>🔊 Use the speaker button (top-right) to mute/unmute the bell sound</li>
-                <li>Choose a mix of easy and challenging words</li>
-                <li>In Round 2, creative single-word clues are key!</li>
+                <li>Choose a mix of easy and challenging words — they come back every round!</li>
+                <li>In Round 6, pay attention to who wrote what… or bluff convincingly 😏</li>
+                <li>If the page reloads, your game autosaves — tap "Resume Game"</li>
                 <li>Have fun and don't take it too seriously!</li>
             </ul>
         </div>

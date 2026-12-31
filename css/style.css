@@ -234,6 +234,79 @@ button:focus {
     background-color: #d1d5db;
 }
 
+/* Sketch pad (Draw It round) */
+.sketch-pad {
+    margin: 12px 0;
+}
+
+.sketch-pad canvas {
+    display: block;
+    width: 100%;
+    height: 240px;
+    background: #ffffff;
+    border: 3px solid #1f2937;
+    border-radius: 12px;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: crosshair;
+}
+
+.sketch-pad.flipped canvas {
+    transform: rotate(180deg);
+}
+
+.sketch-controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.btn-small {
+    font-size: 0.95rem;
+    padding: 8px 16px;
+}
+
+/* Author reveal (Who Wrote It? round) */
+.author-reveal {
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    text-align: center;
+}
+
+.author-reveal p {
+    font-weight: 700;
+    margin: 4px 0 10px;
+}
+
+.reveal-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-inline {
+    flex: 1;
+    margin: 4px 0;
+    min-width: 130px;
+}
+
+/* Manual end-turn control */
+.btn-end {
+    background-color: #374151;
+    color: #ffffff;
+    flex: 1;
+}
+
+.btn-end:hover {
+    background-color: #1f2937;
+}
+
 .btn-success {
     background-color: #059669;
     color: #ffffff;

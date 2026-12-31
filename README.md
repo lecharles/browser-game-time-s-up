@@ -13,8 +13,8 @@ A fast-paced, team-based word-guessing party game where players race against a 6
 | Game Info | Details |
 |-----------|---------|
 | **Players** | 4-8 players (2 teams of 2-4) |
-| **Duration** | 15-25 minutes |
-| **Rounds** | 2 rounds with different rules |
+| **Duration** | 30-60 minutes |
+| **Rounds** | 7 themed rounds + optional bonus, same word pool each time |
 | **Turn Length** | 60 seconds per turn |
 | **Difficulty** | Easy to learn, challenging to master |
 
@@ -66,12 +66,20 @@ Each player contributes **3-5 words** to the shared pool:
 
 ### Gameplay Phase
 
-The game consists of **2 rounds** using the **same word pool**, but with different rules:
+The game consists of **7 rounds** (plus an optional 🧠 bonus round) using the **same word pool** every round — memory and inside jokes are half the fun:
 
 | Round | Description Rules | Icon |
 |-------|------------------|------|
 | **Round 1: Describe It** | Use any words to describe (except the word itself!) | 💬 |
 | **Round 2: One Word** | Give only ONE single-word clue | 🔤 |
+| **Round 3: Charades** | Act it out in total silence — no sounds! | 🤫 |
+| **Round 4: Sound It Out** | Sounds only (hum, beep, animal noises…) — no words! | 🔊 |
+| **Round 5: Draw It** | Draw it on the on-screen pad (🔄 Flip to face your team) — or on paper! | 🎨 |
+| **Round 6: Who Wrote It?** | Eyes closed! Team guesses which player wrote the word, then "Got It!" reveals the author to confirm ✓/✗ | 🕵️ |
+| **Round 7: Haiku Time** | Clue it as a mini poem: haiku (5-7-5), a rhyme, or song lyrics | 🌸 |
+| **Bonus: Telepathic** | Optional joke round — mouth the word silently, team reads lips | 🧠 |
+
+The team that goes **first alternates each round** for fairness.
 
 #### How Each Turn Works
 
@@ -82,15 +90,17 @@ The game consists of **2 rounds** using the **same word pool**, but with differe
 3. **Describe the word** following the current round's rules
 4. **Teammates guess** - shout out answers!
 5. **Click "Got It!"** when correct → +1 point, word removed, new word appears
-6. **Click "Skip"** if stuck → word stays in pool, new word appears
-7. **Repeat** until timer hits 0:00
-8. **"TIME'S UP!"** → Pass device to next team
+6. **Click "Skip"** if stuck → word rotates to the back of the pool, a *different* word appears
+7. **Click "End Turn 🏁"** any time to stop early without waiting for the timer
+8. **Repeat** until the timer hits 0:00 or the pool runs out
+9. **"TIME'S UP!"** → Pass device to next team
 
 ![Time's Up Screenshot](img/browser-game-time-s-up-2.png)
 
 #### Scoring
 - ✅ **Correct guess:** +1 point, word removed from pool
-- ⏭️ **Skip:** No points, word stays for later turns
+- ⏭️ **Skip:** No points, word rotates to the back of the pool (you'll see it later)
+- 🕵️ **Round 6 twist:** "Got It!" first reveals the author; confirm with "Yes! +1 ✓" or "Nope ✗"
 - 🎵 **Audio alert:** Bell rings when time's up (can be muted)
 
 ---
@@ -121,10 +131,30 @@ The game consists of **2 rounds** using the **same word pool**, but with differe
 
 ---
 
+#### Round 3: Charades 🤫
+Act it out with gestures only — total silence. Great for verbs and movies.
+
+#### Round 4: Sound It Out 🔊
+No words, no gestures — sounds only. Hum the song, make the animal noise, rev the engine.
+
+#### Round 5: Draw It 🎨
+Sketch on the on-screen pad (no letters or numbers!). Tap 🔄 Flip so your team sees the drawing right-side up while you keep drawing. Paper works too.
+
+#### Round 6: Who Wrote It? 🕵️
+The active player closes their eyes. The team looks at the word and names WHO submitted it. "Got It!" reveals the author — "Yes! +1 ✓" if you named them, "Nope ✗" to keep trying. Sneaky clue: weird word choices have fingerprints.
+
+#### Round 7: Haiku Time 🌸
+Describe the word as a mini poem — haiku (5-7-5), a rhyming couplet, or famous song-lyric style. Artsy and chaotic.
+
+#### Bonus Round: Telepathic 🧠 (optional)
+The joke round: mouth the word with zero sound while your team reads your lips. The game ends after Round 7 unless you dare to play this — on the Round 7 scoreboard you can "Play Bonus Round 🧠" or "Skip Bonus → Final Results 🏁".
+
+---
+
 ### Winning the Game
 
-After both rounds:
-1. **Total scores** are calculated automatically
+After all rounds (7, plus the bonus if played):
+1. **Total scores** accumulate automatically across every round
 2. **Round-by-round breakdown** shows each team's performance
 3. **Highest score wins!** 🏆
 
@@ -155,6 +185,12 @@ After both rounds:
 - 🔊 **Audio alerts** when time's up (with mute option)
 - 📊 **Automatic score tracking** for both teams
 - 🎲 **Random word selection** from the pool
+- 🎭 **7 themed rounds + optional bonus** — describe, one word, charades, sounds, draw, who wrote it, haiku, telepathic
+- ✏️ **On-screen sketch pad** for the drawing round (undo, clear, 🔄 flip for your team)
+- 🕵️ **Author reveal** for the "Who Wrote It?" round
+- ⚖️ **Fairness:** the first team alternates every round; skips rotate instead of repeating
+- 🏁 **End Turn button** — stop a turn without waiting for the timer
+- 💾 **Autosave + resume** — accidental refresh won't lose the game (no backend needed)
 - 📱 **Responsive design** - works on phones, tablets, and computers
 - 📖 **Collapsible instructions** - always available during gameplay
 - ✨ **Clean, modern UI** built with vanilla JavaScript, HTML, and CSS

@@ -17,6 +17,10 @@ const MIN_WORDS_PER_PLAYER = 3;
 const MAX_WORDS_PER_PLAYER = 5;
 
 // Round definitions
+// Optional flags per round:
+//   drawPad:      show the on-screen sketch pad during the turn (drawing round)
+//   revealAuthor: "Got It" reveals the word's author and asks for confirmation
+//   optional:     bonus round — game may end before it (skip button on results)
 const ROUNDS = [
     {
         number: 1,
@@ -29,6 +33,45 @@ const ROUNDS = [
         name: "One Word",
         instructions: "Say only ONE keyword (not the word itself)",
         icon: "🔤"
+    },
+    {
+        number: 3,
+        name: "Charades",
+        instructions: "Act it out in SILENCE — no sounds, no talking!",
+        icon: "🤫"
+    },
+    {
+        number: 4,
+        name: "Sound It Out",
+        instructions: "Make only SOUNDS (no words!) — hum, beep, animal noises…",
+        icon: "🔊"
+    },
+    {
+        number: 5,
+        name: "Draw It",
+        instructions: "Draw the word on the pad below — no letters! Use 🔄 Flip to face your team",
+        icon: "🎨",
+        drawPad: true
+    },
+    {
+        number: 6,
+        name: "Who Wrote It?",
+        instructions: "Active player close your eyes! Team: who wrote this word? \"Got It!\" reveals the author",
+        icon: "🕵️",
+        revealAuthor: true
+    },
+    {
+        number: 7,
+        name: "Haiku Time",
+        instructions: "Clue it as a mini poem: haiku (5-7-5), a rhyme, or song lyrics!",
+        icon: "🌸"
+    },
+    {
+        number: 8,
+        name: "Telepathic",
+        instructions: "BONUS JOKE ROUND: mouth the word in total silence — team reads your lips! 🤣",
+        icon: "🧠",
+        optional: true
     }
 ];
 
@@ -74,6 +117,7 @@ Structure: [
 // Word management
 let allWords; // Master array of ALL submitted words (never modified)
 let availableWords; // Words still in play for current round (modified during gameplay)
+let wordAuthors; // Map of word -> name of the player who entered it (for "Who Wrote It?" round)
 
 // Current game state
 let currentRound; // 1 or 2 (which round we're in)
@@ -170,6 +214,20 @@ const skipBtn = document.getElementById('skip-btn');
 const wordsRemainingDisplay = document.getElementById('words-remaining');
 const timesUpMessage = document.getElementById('times-up-message');
 const nextTurnBtn = document.getElementById('next-turn-btn');
+const endTurnBtn = document.getElementById('end-turn-btn');
+
+// Author-reveal elements (Who Wrote It? round)
+const authorReveal = document.getElementById('author-reveal');
+const authorRevealText = document.getElementById('author-reveal-text');
+const revealCorrectBtn = document.getElementById('reveal-correct-btn');
+const revealWrongBtn = document.getElementById('reveal-wrong-btn');
+
+// Sketch pad elements (Draw It round)
+const sketchPad = document.getElementById('sketch-pad');
+const sketchCanvas = document.getElementById('sketch-canvas');
+const sketchUndoBtn = document.getElementById('sketch-undo-btn');
+const sketchClearBtn = document.getElementById('sketch-clear-btn');
+const sketchFlipBtn = document.getElementById('sketch-flip-btn');
 
 // Verify gameplay elements were found
 console.log('Gameplay screen elements cached:', {
@@ -192,6 +250,7 @@ const totalTeam2Name = document.getElementById('total-team2-name');
 const totalTeam1Score = document.getElementById('total-team1-score');
 const totalTeam2Score = document.getElementById('total-team2-score');
 const nextRoundBtn = document.getElementById('next-round-btn');
+const skipBonusBtn = document.getElementById('skip-bonus-btn');
 
 console.log('Round results elements cached');
 
@@ -244,6 +303,7 @@ function saveState() {
             totalTurnsInRound: totalTurnsInRound,
             currentWordEntryPlayerIndex: currentWordEntryPlayerIndex,
             allPlayersList: allPlayersList,
+            wordAuthors: wordAuthors,
             isMuted: isMuted
         }));
         console.log('Game state saved');
@@ -299,6 +359,7 @@ function resumeGame() {
         totalTurnsInRound = saved.totalTurnsInRound || (teams[0].players.length + teams[1].players.length);
         currentWordEntryPlayerIndex = saved.currentWordEntryPlayerIndex || 0;
         allPlayersList = saved.allPlayersList;
+        wordAuthors = saved.wordAuthors || {};
         isMuted = !!saved.isMuted;
         muteBtn.textContent = isMuted ? '🔇' : '🔊';
 
@@ -336,6 +397,13 @@ function init() {
     teams = [];
     allWords = [];
     availableWords = [];
+    wordAuthors = {};
+
+    // Hide turn-dependent UI (author reveal, sketch pad)
+    authorReveal.classList.add('hidden');
+    sketchPad.classList.add('hidden');
+    sketchPad.classList.remove('flipped');
+    skipBonusBtn.classList.add('hidden');
 
     // Reset game position
     currentRound = 1;
@@ -526,6 +594,13 @@ function handleWordSubmit() {
     });
 
     // Add these words to the master allWords array
+    // Also remember WHO wrote each word (for the "Who Wrote It?" round)
+    const submittingPlayer = allPlayersList[currentWordEntryPlayerIndex];
+    enteredWords.forEach(word => {
+        if (!wordAuthors[word]) {
+            wordAuthors[word] = submittingPlayer.playerName;
+        }
+    });
     allWords.push(...enteredWords);
 
     console.log('Words added. Total words now:', allWords.length);
@@ -598,8 +673,16 @@ function startRound() {
     console.log('Available words for round:', availableWords.length);
 
     // Reset turn tracking to start of round
-    currentTeamIndex = 0;
+    // Fairness: alternate which team goes first each round, so when the
+    // shared pool runs dry the trailing team isn't always the one that
+    // loses its last turns.
+    currentTeamIndex = (currentRound % 2 === 0) ? 1 : 0;
     currentPlayerIndex = 0;
+
+    // Reset turn-dependent UI for the new round
+    authorReveal.classList.add('hidden');
+    sketchPad.classList.add('hidden');
+    sketchPad.classList.remove('flipped');
 
     // Calculate total turns for this round
     // Each player from each team goes once = team1 players + team2 players
@@ -691,6 +774,18 @@ function startTurn() {
     turnInfo.classList.add('hidden');
     wordDisplayContainer.classList.remove('hidden');
     timesUpMessage.classList.add('hidden');
+
+    // Reset per-turn UI: author reveal always hidden; sketch pad only
+    // for rounds that draw
+    authorReveal.classList.add('hidden');
+    const roundInfo = ROUNDS[currentRound - 1];
+    if (roundInfo && roundInfo.drawPad) {
+        sketchPad.classList.remove('hidden');
+        sketchPad.classList.remove('flipped');
+        sketchClear();
+    } else {
+        sketchPad.classList.add('hidden');
+    }
 
     console.log('Turn started. Timer running.');
 }
@@ -818,6 +913,10 @@ function endTurn() {
     wordDisplayContainer.classList.add('hidden');
     timesUpMessage.classList.remove('hidden');
 
+    // Stow turn-dependent UI
+    authorReveal.classList.add('hidden');
+    sketchPad.classList.add('hidden');
+
     // Persist the "between turns" state
     saveState();
 
@@ -903,6 +1002,16 @@ function renderRoundResults() {
     console.log('Round results rendered. Round', currentRound - 1);
     console.log('Verify - totalTeam1Score.textContent is now:', totalTeam1Score.textContent);
     console.log('Verify - totalTeam2Score.textContent is now:', totalTeam2Score.textContent);
+
+    // If the NEXT round is the optional bonus, offer a skip-to-finals button
+    const nextRoundInfo = ROUNDS[currentRound - 1]; // currentRound was incremented
+    if (nextRoundInfo && nextRoundInfo.optional) {
+        nextRoundBtn.textContent = 'Play Bonus Round 🧠 (optional)';
+        skipBonusBtn.classList.remove('hidden');
+    } else {
+        nextRoundBtn.textContent = 'Start Next Round ▶️';
+        skipBonusBtn.classList.add('hidden');
+    }
 }
 
 /*
@@ -1010,14 +1119,35 @@ function renderFinalResults() {
 /*
 HANDLE GOT IT FUNCTION
 Called when "Got It!" button is clicked
-Means the team guessed the word correctly
-- Adds 1 point to current team's score
-- Removes word from availableWords pool
-- Shows next word
+Standard rounds: team guessed the word -> +1, remove word, next word
+"Who Wrote It?" round: first press reveals the author, then the team
+confirms whether their guessed name was right
 */
 
 function handleGotIt() {
-    console.log('Got It! Word guessed:', currentWord);
+    const roundInfo = ROUNDS[currentRound - 1];
+
+    // In reveal rounds: first "Got It" press shows the author
+    if (roundInfo && roundInfo.revealAuthor && authorReveal.classList.contains('hidden')) {
+        const author = wordAuthors[currentWord] || 'Unknown';
+        authorRevealText.textContent = `"${currentWord}" was written by ${author} — did your team name them?`;
+        authorReveal.classList.remove('hidden');
+        console.log('Author revealed:', author, 'for word:', currentWord);
+        return;
+    }
+
+    scoreCurrentWord();
+}
+
+/*
+SCORE CURRENT WORD FUNCTION
+A confirmed correct guess: +1 point, remove word from pool, advance
+*/
+
+function scoreCurrentWord() {
+    console.log('Got It! Word scored:', currentWord);
+
+    authorReveal.classList.add('hidden');
 
     // Add point to current team
     teams[currentTeamIndex].score++;
@@ -1045,6 +1175,17 @@ function handleGotIt() {
 }
 
 /*
+HANDLE AUTHOR REVEAL ANSWERS (Who Wrote It? round)
+*/
+
+function handleRevealWrong() {
+    console.log('Team did not name the author. Word stays in pool.');
+    authorReveal.classList.add('hidden');
+    rotateSkippedWord();
+    showNextWordAvoidingSkipped();
+}
+
+/*
 UPDATE SCORES FUNCTION
 Updates the score displays for both teams
 */
@@ -1069,6 +1210,12 @@ function handleSkip() {
     console.log('Skip! Word skipped:', currentWord);
     console.log('Word stays in pool for later');
 
+    // If an author reveal is open, "Nope ✗" is the right button — ignore
+    if (!authorReveal.classList.contains('hidden')) {
+        handleRevealWrong();
+        return;
+    }
+
     // Check if any words left to show
     if (availableWords.length === 0) {
         console.log('No more words! Ending turn...');
@@ -1076,8 +1223,47 @@ function handleSkip() {
         return;
     }
 
-    // Just show next word (don't remove current word from pool)
-    showRandomWord();
+    // Rotate the skipped word to the END of the pool and show a
+    // different word (previously the same word could immediately come
+    // back up, which looked like a broken Skip button)
+    rotateSkippedWord();
+    showNextWordAvoidingSkipped();
+}
+
+/*
+SKIP ROTATION HELPERS
+rotateSkippedWord: move the current word to the back of the pool
+showNextWordAvoidingSkipped: show any word except the just-skipped one
+when other options exist; when it's the ONLY word left, tell the team
+*/
+
+function rotateSkippedWord() {
+    if (availableWords.length === 0) return;
+    const skipped = availableWords.splice(currentWordIndex, 1)[0];
+    availableWords.push(skipped);
+    saveState();
+}
+
+function showNextWordAvoidingSkipped() {
+    const n = availableWords.length;
+    if (n === 0) {
+        endTurn();
+        return;
+    }
+
+    // Pick a random index that is NOT the last position (the skipped word),
+    // unless it's the only word left
+    const pick = n > 1 ? Math.floor(Math.random() * (n - 1)) : 0;
+    currentWord = availableWords[pick];
+    currentWordIndex = pick;
+    currentWordDisplay.textContent = currentWord.toUpperCase();
+
+    if (n > 1) {
+        wordsRemainingDisplay.textContent = `Words left: ${n}`;
+    } else {
+        wordsRemainingDisplay.textContent =
+            'Last word! Skip can\'t pass it — guess it, or End Turn 🏁';
+    }
 }
 
 /*
@@ -1090,12 +1276,13 @@ function moveToNextPlayer() {
     console.log('Moving to next player...');
     console.log('Current:', teams[currentTeamIndex].name, teams[currentTeamIndex].players[currentPlayerIndex]);
 
-    // Switch to other team
-    if (currentTeamIndex === 0) {
-        currentTeamIndex = 1;
-    } else {
-        currentTeamIndex = 0;
-        // After both teams go, move to next player position
+    // Switch to the other team
+    currentTeamIndex = currentTeamIndex === 0 ? 1 : 0;
+
+    // Advance the player index only when we wrap back to the team that
+    // STARTED this round (rounds alternate starting team for fairness)
+    const startingTeam = (currentRound % 2 === 0) ? 1 : 0;
+    if (currentTeamIndex === startingTeam) {
         currentPlayerIndex++;
     }
 
@@ -1321,6 +1508,140 @@ function handleSetupSubmit() {
     console.log('Transitioning to word entry screen');
 }
 
+/*
+SKETCH PAD (Draw It round)
+Simple finger-drawing canvas. Undo clears the last stroke, Clear resets,
+Flip rotates the canvas 180 degrees so the drawer can turn the phone to
+their team without the picture changing orientation for them.
+*/
+
+let sketchStrokes = []; // array of strokes; each stroke is an array of {x, y} points
+let sketchCtx = null;
+let sketchDrawing = false;
+
+function sketchReady() {
+    // Works only in a real browser (canvas + 2d context)
+    return !!(sketchCanvas && typeof sketchCanvas.getContext === 'function');
+}
+
+function sketchSetup() {
+    if (!sketchReady()) return;
+
+    const rect = sketchCanvas.getBoundingClientRect();
+    const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    const cssWidth = rect.width || 320;
+    const cssHeight = 240;
+
+    // Size the backing store to device pixels for crisp lines
+    sketchCanvas.width = Math.round(cssWidth * dpr);
+    sketchCanvas.height = Math.round(cssHeight * dpr);
+
+    sketchCtx = sketchCanvas.getContext('2d');
+    if (sketchCtx) {
+        sketchCtx.lineWidth = 4 * dpr;
+        sketchCtx.lineCap = 'round';
+        sketchCtx.lineJoin = 'round';
+        sketchCtx.strokeStyle = '#1f2937';
+        sketchCtx.fillStyle = '#ffffff';
+        sketchCtx.fillRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+    }
+}
+
+function sketchPointFromEvent(e) {
+    const rect = sketchCanvas.getBoundingClientRect();
+    const sx = sketchCanvas.width / (rect.width || 1);
+    const sy = sketchCanvas.height / (rect.height || 1);
+    return { x: (e.clientX - rect.left) * sx, y: (e.clientY - rect.top) * sy };
+}
+
+function sketchDrawSegment(from, to) {
+    if (!sketchCtx) return;
+    sketchCtx.beginPath();
+    sketchCtx.moveTo(from.x, from.y);
+    sketchCtx.lineTo(to.x, to.y);
+    sketchCtx.stroke();
+}
+
+function sketchRedraw() {
+    if (!sketchCtx) return;
+    sketchCtx.fillStyle = '#ffffff';
+    sketchCtx.fillRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+    sketchStrokes.forEach(stroke => {
+        for (let i = 1; i < stroke.length; i++) {
+            sketchDrawSegment(stroke[i - 1], stroke[i]);
+        }
+    });
+}
+
+function sketchUndo() {
+    sketchStrokes.pop();
+    sketchRedraw();
+}
+
+function sketchClear() {
+    sketchStrokes = [];
+    sketchSetup();
+}
+
+function sketchFlip() {
+    // classList.toggle isn't used to keep the stub environment simple
+    if (sketchPad.classList.contains('flipped')) {
+        sketchPad.classList.remove('flipped');
+    } else {
+        sketchPad.classList.add('flipped');
+    }
+}
+
+function sketchPointerDown(e) {
+    if (!sketchCtx || availableWords === undefined) return;
+    sketchDrawing = true;
+    const point = sketchPointFromEvent(e);
+    sketchStrokes.push([point]);
+    if (e.preventDefault) e.preventDefault();
+}
+
+function sketchPointerMove(e) {
+    if (!sketchDrawing) return;
+    const stroke = sketchStrokes[sketchStrokes.length - 1];
+    if (!stroke) return;
+    const point = sketchPointFromEvent(e);
+    sketchDrawSegment(stroke[stroke.length - 1], point);
+    stroke.push(point);
+    if (e.preventDefault) e.preventDefault();
+}
+
+function sketchPointerUp() {
+    sketchDrawing = false;
+}
+
+/*
+HANDLE END TURN (manual time's up)
+Lets the host end a turn without waiting for the 60s timer, e.g. when
+only un-guessable words are left in the pool.
+*/
+
+function handleEndTurn() {
+    if (currentScreen !== SCREENS.GAMEPLAY || !timerRunning) {
+        console.log('Ignoring End Turn outside an active turn');
+        return;
+    }
+    console.log('Host ended the turn manually');
+    endTurn();
+}
+
+/*
+HANDLE SKIP BONUS
+On the round-7 results screen: jump straight to final results and leave
+the Telepathic bonus round unplayed.
+*/
+
+function handleSkipBonus() {
+    console.log('Bonus round skipped. Showing final results.');
+    clearSave();
+    currentScreen = SCREENS.FINAL_RESULTS;
+    render();
+}
+
 // Call init when page loads
 init();
 
@@ -1365,6 +1686,28 @@ nextTurnBtn.addEventListener('click', handleNextTurn);
 
 // Next Round button - starts next round from results screen
 nextRoundBtn.addEventListener('click', handleNextRound);
+
+// Skip Bonus button - jump from round-7 results straight to finals
+skipBonusBtn.addEventListener('click', handleSkipBonus);
+
+// End Turn button - manual time's up without waiting for the timer
+endTurnBtn.addEventListener('click', handleEndTurn);
+
+// Author reveal answers (Who Wrote It? round)
+revealCorrectBtn.addEventListener('click', scoreCurrentWord);
+revealWrongBtn.addEventListener('click', handleRevealWrong);
+
+// Sketch pad controls (Draw It round)
+sketchUndoBtn.addEventListener('click', sketchUndo);
+sketchClearBtn.addEventListener('click', sketchClear);
+sketchFlipBtn.addEventListener('click', sketchFlip);
+
+if (sketchReady()) {
+    sketchCanvas.addEventListener('pointerdown', sketchPointerDown);
+    sketchCanvas.addEventListener('pointermove', sketchPointerMove);
+    sketchCanvas.addEventListener('pointerup', sketchPointerUp);
+    sketchCanvas.addEventListener('pointerleave', sketchPointerUp);
+}
 
 // Play Again button - resets game to setup screen
 playAgainBtn.addEventListener('click', init);

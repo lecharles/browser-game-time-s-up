@@ -74,11 +74,6 @@ function makeEnv() {
     wordInputs[0].value = 'w' + p + 'a'; wordInputs[1].value = 'w' + p + 'b'; wordInputs[2].value = 'w' + p + 'c';
     submitWordsBtn._onclick();
   }
-  // Every turn: start, skip twice, let next-turn come via timer-less flow:
-  // endTurn is fired by the timer; here click skip (keeps pool) then simulate
-  // time up by clicking next turn directly after endTurn-equivalent: use got? no.
-  // The timer can't fire in stub; emulate time's-up via skip -> then nextTurn only
-  // appears after endTurn. So call the interval callback path: endTurn is global.
   function playTurnSkipping() {
     startTurnBtn._onclick();
     skipBtn._onclick();
@@ -86,11 +81,17 @@ function makeEnv() {
     endTurn();          // what the timer does when 60s elapse
     nextTurnBtn._onclick();
   }
-  playTurnSkipping(); playTurnSkipping(); playTurnSkipping(); playTurnSkipping();
-  say('A round1 (turn-count end): screen=' + currentScreen + ' pool kept=' + availableWords.length);
-  nextRoundBtn._onclick();
-  playTurnSkipping(); playTurnSkipping(); playTurnSkipping(); playTurnSkipping();
-  say('A final: screen=' + currentScreen + ' winner=' + winnerAnnouncement.textContent + ' | ' + finalScoreSummary.textContent);
+  const firstTeamByRound = {};
+  for (let r = 1; r <= 7; r++) {
+    firstTeamByRound[r] = currentTurnDisplay.textContent;
+    playTurnSkipping(); playTurnSkipping(); playTurnSkipping(); playTurnSkipping();
+    if (currentScreen !== 'round-results') { say('*** BAD: round ' + r + ' ended on ' + currentScreen + ' ***'); break; }
+    if (r < 7) nextRoundBtn._onclick();
+  }
+  say('A round1 first team=' + firstTeamByRound[1] + ' | round2 first team=' + firstTeamByRound[2] + ' (must alternate)');
+  say('A after round7: screen=' + currentScreen + ' nextBtn="' + nextRoundBtn.textContent + '" skipBonusVisible=' + !document.getElementById('skip-bonus-btn').classList.contains('hidden'));
+  document.getElementById('skip-bonus-btn')._onclick();
+  say('A final: screen=' + currentScreen + ' winner=' + winnerAnnouncement.textContent + ' | ' + finalScoreSummary.textContent + ' rounds=' + teams[0].roundScores.length);
   say('A save cleared: ' + (localStorage.getItem('timesUpSave') ? 'NO' : 'yes'));
 })();
 `);
