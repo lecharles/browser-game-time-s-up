@@ -1829,6 +1829,7 @@ function sketchClear() {
 
 function sketchPointerDown(e) {
     if (!sketchCtx || availableWords === undefined) return;
+    if (e.pointerType === 'touch') return; // touch path handles fingers
     sketchDrawing = true;
     const point = sketchPointFromEvent(e);
     sketchStrokes.push([point]);
@@ -1836,6 +1837,7 @@ function sketchPointerDown(e) {
 }
 
 function sketchPointerMove(e) {
+    if (e.pointerType === 'touch') return;
     if (!sketchDrawing) return;
     const stroke = sketchStrokes[sketchStrokes.length - 1];
     if (!stroke) return;
@@ -1845,7 +1847,36 @@ function sketchPointerMove(e) {
     if (e.preventDefault) e.preventDefault();
 }
 
-function sketchPointerUp() {
+function sketchPointerUp(e) {
+    if (e && e.pointerType === 'touch') return;
+    sketchDrawing = false;
+}
+
+/*
+Touch drawing path (iPhones/iPads): drawing straight from touch events and
+canceling their default guarantees BOTH ink on the canvas AND zero page
+scroll mid-stroke — pointer+preventDefault interplay is flaky on iOS.
+*/
+function sketchTouchStart(e) {
+    if (!sketchCtx || availableWords === undefined) return;
+    sketchDrawing = true;
+    const point = sketchPointFromEvent(e.touches[0]);
+    sketchStrokes.push([point]);
+    if (e.cancelable) e.preventDefault();
+}
+
+function sketchTouchMove(e) {
+    if (e.cancelable) e.preventDefault(); // hard scroll/zoom block, always
+    if (!sketchDrawing) return;
+    const stroke = sketchStrokes[sketchStrokes.length - 1];
+    if (!stroke) return;
+    const point = sketchPointFromEvent(e.touches[0]);
+    sketchDrawSegment(stroke[stroke.length - 1], point);
+    stroke.push(point);
+}
+
+function sketchTouchEnd(e) {
+    if (e && e.cancelable) e.preventDefault();
     sketchDrawing = false;
 }
 
@@ -2023,15 +2054,15 @@ if (sketchReady()) {
     sketchCanvas.addEventListener('pointermove', sketchPointerMove);
     sketchCanvas.addEventListener('pointerup', sketchPointerUp);
     sketchCanvas.addEventListener('pointerleave', sketchPointerUp);
-    // iOS Safari: pointermove is passive for scrolling, so touch-action alone
-    // isn't enough when a stroke drags the page. These non-passive touch
-    // listeners hard-block scroll/rubber-band while a finger is down on the pad.
-    sketchCanvas.addEventListener('touchstart', function (e) {
-        if (e.cancelable) e.preventDefault();
-    }, { passive: false });
-    sketchCanvas.addEventListener('touchmove', function (e) {
-        if (e.cancelable) e.preventDefault();
-    }, { passive: false });
+    sketchCanvas.addEventListener('pointercancel', sketchPointerUp);
+    // iOS Safari: draw straight from touch events and cancel their defaults.
+    // This gives ink on the canvas AND zero page scroll/rubber-band mid-stroke.
+    // (A touch-only guard on top of pointer events blanked the canvas for the
+    // Dec 31 evening test — pointer handlers now skip pointerType 'touch'.)
+    sketchCanvas.addEventListener('touchstart', sketchTouchStart, { passive: false });
+    sketchCanvas.addEventListener('touchmove', sketchTouchMove, { passive: false });
+    sketchCanvas.addEventListener('touchend', sketchTouchEnd, { passive: false });
+    sketchCanvas.addEventListener('touchcancel', sketchTouchEnd, { passive: false });
 }
 
 // Play Again button - resets game to setup screen
