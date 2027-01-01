@@ -251,9 +251,25 @@ const hideWordBtn = document.getElementById('hide-word-btn');
 const wordCard = document.getElementById('word-card');
 
 // Word list panel (Haiku round recall ritual)
-const haikuListArea = document.getElementById('haiku-list-area');
+// Self-heal for stale cached index.html (pre-bc41c2b shipped the list INSIDE
+// #turn-info, which Start Turn hides). If the persistent container is absent,
+// build it at runtime so new JS + old HTML still works mid-turn.
+let haikuListArea = document.getElementById('haiku-list-area');
 const showListBtn = document.getElementById('show-list-btn');
 const wordListPanel = document.getElementById('word-list-panel');
+if (!haikuListArea && showListBtn && wordListPanel) {
+    haikuListArea = document.createElement('div');
+    haikuListArea.id = 'haiku-list-area';
+    const turnInfo = document.getElementById('turn-info');
+    if (turnInfo && turnInfo.parentNode) {
+        turnInfo.parentNode.insertBefore(haikuListArea, turnInfo.nextSibling);
+    } else {
+        document.body.appendChild(haikuListArea);
+    }
+    haikuListArea.appendChild(showListBtn);
+    haikuListArea.appendChild(wordListPanel);
+    showListBtn.classList.remove('hidden');
+}
 
 // Who Wrote It? stats box (round results screen)
 const authorStatsBox = document.getElementById('author-stats');

@@ -1,0 +1,26 @@
+{
+  "name": "bg-fix",
+  "version": "1.0.0",
+  "description": "![Time's Up Gameplay](img/browser-game-time-s-up-1.png)",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lecharles/browser-game-time-s-up.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/lecharles/browser-game-time-s-up/issues"
+  },
+  "homepage": "https://github.com/lecharles/browser-game-time-s-up#readme",
+  "dependencies": {
+    "jsdom": "^29.1.1"
+  }
+}
