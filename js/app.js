@@ -1875,8 +1875,63 @@ function handleSkipBonus() {
 // Call init when page loads
 init();
 
-// Offer to resume an autosaved game (e.g. after accidental refresh)
-if (hasSavedGame()) {
+/*
+DEV MODE — #dev=rN jumps straight into round N (1-7, r8 or "bonus" for the
+Telepathic round) with a seeded 2-team / 2-player-per-team game and authored
+word pool. For Carlos + Hermes testing only; regular players never use the
+hash, so normal resume behavior is untouched. Refreshing the same URL re-seeds
+a fresh session for that round.
+
+  https://lecharles.github.io/browser-game-time-s-up/#dev=r7
+*/
+function devJump(roundNum) {
+    const devils = ['Ana', 'Bea'];
+    const angels = ['Cal', 'Dee'];
+    teams = [
+        { name: 'Devils', players: devils, score: 0, roundScores: [] },
+        { name: 'Angels', players: angels, score: 0, roundScores: [] }
+    ];
+    allPlayersList = [];
+    devils.forEach(n => allPlayersList.push({ teamIndex: 0, playerName: n }));
+    angels.forEach(n => allPlayersList.push({ teamIndex: 1, playerName: n }));
+
+    // Distinct, memorable words so R6 attribution and the R7 tap-your-name
+    // list actually exercise the code we just changed.
+    const wordsByAuthor = {
+        'Ana': ['pizza', 'volcano', 'tuba'],
+        'Bea': ['kangaroo', 'lighthouse', 'pyramid'],
+        'Cal': ['surfboard', 'tsunami', 'booger'],
+        'Dee': ['pinata', 'grandma', 'black hole']
+    };
+    allWords = [];
+    wordAuthors = {};
+    Object.keys(wordsByAuthor).forEach(author => {
+        wordsByAuthor[author].forEach(word => {
+            allWords.push(word);
+            wordAuthors[word] = author;
+        });
+    });
+
+    availableWords = [...allWords];
+    authorStats = {};
+    turnScored = new Set();
+    gameMode = MODE_DEPLETE;
+    currentRound = roundNum;
+
+    clearSave();          // a dev seed must never collide with a real party
+    hideResumeBanner();
+    startRound();
+    console.log('DEV JUMP: dropped into round', roundNum, 'pool:', availableWords.length);
+}
+
+const devHash = (typeof location !== 'undefined' && location.hash) ? location.hash : '';
+const devMatch = devHash.match(/dev=(?:r(\d+)|bonus)/i);
+if (devMatch) {
+    const n = devMatch[1] ? parseInt(devMatch[1], 10) : 8;
+    if (n >= 1 && n <= ROUNDS.length) {
+        devJump(n);
+    }
+} else if (hasSavedGame()) {
     showResumeBanner();
     console.log('Saved game found. Resume banner shown.');
 }

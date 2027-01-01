@@ -312,6 +312,19 @@ This project was built using documentation and tutorials from **[MDN Web Docs](h
 
 ---
 
+## 🧪 Dev Mode (test any round instantly)
+
+Append a hash to the game URL to jump straight into any round with a seeded 2-team / 4-player game (Devils: Ana & Bea · Angels: Cal & Dee · 3 authored words each). Nothing to set up, refresh = fresh seed, and regular play is untouched (no hash = normal game):
+
+- `#dev=r5` → Draw It round (sketch pad, scroll-lock test)
+- `#dev=r6` → Who Wrote It? round (author reveal)
+- `#dev=r7` → Haiku round (tap-your-name 📜 The List)
+- `#dev=bonus` or `#dev=r8` → Telepathic bonus
+
+Example: https://lecharles.github.io/browser-game-time-s-up/#dev=r7
+
+---
+
 ## 👏 Acknowledgments
 
 - Inspired by the classic party game "Time's Up!" and similar word-guessing games
