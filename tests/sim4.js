@@ -139,7 +139,7 @@ const SETUP = `
         }
         // Haiku round: The List — tap-your-name accordion
         if (currentRound === 7 && !listChecked) {
-          const visible = !document.getElementById('show-list-btn').classList.contains('hidden');
+          const visible = !document.getElementById('haiku-list-area').classList.contains('hidden');
           document.getElementById('show-list-btn')._onclick();
           const hasButtons = wordListPanel.innerHTML.includes('data-author="Bea"')
               && wordListPanel.innerHTML.includes('data-author="Cal"');

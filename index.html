@@ -115,7 +115,13 @@
         <div id="turn-info">
             <p id="current-turn-display">Alex (Team 1)'s turn</p>
             <button id="start-turn-btn" class="btn-primary">Start Turn</button>
-            <button id="show-list-btn" class="btn-secondary hidden">📜 The List (who wrote what)</button>
+        </div>
+
+        <!-- Haiku round (7) recall list: stays visible BEFORE and DURING
+             the turn so players can tap their own name and read their words
+             while the 60s clock runs. Hidden in every other round. -->
+        <div id="haiku-list-area" class="hidden">
+            <button id="show-list-btn" class="btn-secondary">📜 The List (who wrote what)</button>
             <div id="word-list-panel" class="word-list hidden"></div>
         </div>
     

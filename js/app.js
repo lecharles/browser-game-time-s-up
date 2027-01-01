@@ -251,6 +251,7 @@ const hideWordBtn = document.getElementById('hide-word-btn');
 const wordCard = document.getElementById('word-card');
 
 // Word list panel (Haiku round recall ritual)
+const haikuListArea = document.getElementById('haiku-list-area');
 const showListBtn = document.getElementById('show-list-btn');
 const wordListPanel = document.getElementById('word-list-panel');
 
@@ -454,6 +455,7 @@ function init() {
     sketchPad.classList.remove('flipped');
     skipBonusBtn.classList.add('hidden');
     wordListPanel.classList.add('hidden');
+    haikuListArea.classList.add('hidden');
     showListBtn.classList.add('hidden');
     wordCard.classList.remove('word-hidden');
     authorStatsBox.innerHTML = '';
@@ -737,6 +739,8 @@ function startRound() {
     sketchPad.classList.add('hidden');
     sketchPad.classList.remove('flipped');
     wordListPanel.classList.add('hidden');
+    haikuListArea.classList.add('hidden');
+    listOpenAuthor = null;
     wordCard.classList.remove('word-hidden');
 
     // Fresh author stats whenever the Who Wrote It? round begins
@@ -789,11 +793,12 @@ function renderGameplay() {
     wordDisplayContainer.classList.add('hidden');
     timesUpMessage.classList.add('hidden');
 
-    // Haiku round (7): offer the word-list recall ritual
+    // Haiku round (7): offer the word-list recall ritual — the whole area
+    // stays visible through the turn (players tap their name mid-clock)
     if (currentRound === 7) {
-        showListBtn.classList.remove('hidden');
+        haikuListArea.classList.remove('hidden');
     } else {
-        showListBtn.classList.add('hidden');
+        haikuListArea.classList.add('hidden');
         wordListPanel.classList.add('hidden');
     }
 

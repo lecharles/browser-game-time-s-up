@@ -65,7 +65,7 @@ function makeEnv(hash) {
   a(read('wordAuthors["pizza"]') === 'Ana', 'authors seeded');
   a(read('teams.length') === 2 && read('teams[1].players[0]') === 'Cal', 'teams seeded');
   a(els['resume-banner'].classList.contains('hidden'), 'no resume banner shown');
-  a(!els['show-list-btn'].classList.contains('hidden'), 'list button visible on R7');
+  a(!els['haiku-list-area'].classList.contains('hidden'), 'list area visible on R7');
 
   els['show-list-btn']._onclick(); // toggleWordList
   const p = els['word-list-panel'];
@@ -75,6 +75,13 @@ function makeEnv(hash) {
   const section = p.innerHTML.split('list-words')[1] || '';
   a(p.innerHTML.includes('list-words') && section.includes('pizza'), 'tap Ana opens her words');
   a(!section.includes('surfboard') && !section.includes('kangaroo'), 'Ana view hides other words');
+
+  // THE FIX: list must still be visible and usable AFTER Start Turn
+  els['start-turn-btn']._onclick();
+  a(!els['haiku-list-area'].classList.contains('hidden'), 'list survives Start Turn');
+  a(!p.classList.contains('hidden'), 'open panel survives Start Turn');
+  vm.runInContext("listOpenAuthor = 'Cal'; renderWordList();", ctx);
+  a(p.innerHTML.split('list-words')[1].includes('surfboard'), 'mid-turn tap Cal opens his words');
 
   // A later real game save must not resurrect after a dev jump refresh
   a(read('typeof devJump') === 'function', 'devJump defined');
